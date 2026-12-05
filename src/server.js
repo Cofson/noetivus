@@ -1,0 +1,15 @@
+import { createServer } from 'node:http';
+import { open, provision, authenticate, ingest, profiles } from './core.js';
+const db=open(process.env.DB_PATH||'noetivus.sqlite');
+if(process.argv[2]==='provision') {if(!process.argv[3]) throw Error('Organization ID required'); console.log(provision(db,process.argv[3])); db.close();} else {
+const server=createServer(async(req,res)=>{
+ const send=(status,data)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(data));};
+ if(req.url==='/health'&&req.method==='GET') return send(200,{status:'ok'});
+ const org=authenticate(db,req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]);
+ if(!org) return send(401,{error:'Unauthorized'});
+ if(req.url==='/v1/profiles'&&req.method==='GET') return send(200,profiles(db,org));
+ if(req.url==='/v1/runs'&&req.method==='POST'){
+  try {let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){send(413,{error:'Body too large'});return;}chunks.push(chunk);} const inserted=ingest(db,org,JSON.parse(Buffer.concat(chunks).toString()));return send(inserted?201:200,{inserted:!!inserted});}catch{return send(400,{error:'Invalid run'});}
+ }
+ return send(404,{error:'Not found'});
+});server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1');}
