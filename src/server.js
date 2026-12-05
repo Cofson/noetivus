@@ -1,5 +1,7 @@
 import { createServer } from 'node:http';
 import { open, provision, authenticate, ingest, profiles } from './core.js';
+import { normalize } from './adapters.js';
+import { summarize } from './analytics.js';
 const db=open(process.env.DB_PATH||'noetivus.sqlite');
 if(process.argv[2]==='provision') {if(!process.argv[3]) throw Error('Organization ID required'); console.log(provision(db,process.argv[3])); db.close();} else {
 const server=createServer(async(req,res)=>{
@@ -8,8 +10,9 @@ const server=createServer(async(req,res)=>{
  const org=authenticate(db,req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]);
  if(!org) return send(401,{error:'Unauthorized'});
  if(req.url==='/v1/profiles'&&req.method==='GET') return send(200,profiles(db,org));
- if(req.url==='/v1/runs'&&req.method==='POST'){
-  try {let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){send(413,{error:'Body too large'});return;}chunks.push(chunk);} const inserted=ingest(db,org,JSON.parse(Buffer.concat(chunks).toString()));return send(inserted?201:200,{inserted:!!inserted});}catch{return send(400,{error:'Invalid run'});}
+ if(req.url==='/v1/analytics'&&req.method==='GET') return send(200,summarize(profiles(db,org)));
+ if(['/v1/runs','/v1/events'].includes(req.url)&&req.method==='POST'){
+  try {let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){send(413,{error:'Body too large'});return;}chunks.push(chunk);} const body=JSON.parse(Buffer.concat(chunks).toString());const run=req.url==='/v1/events'?normalize(body.event,body.meta):body;const inserted=ingest(db,org,run);return send(inserted?201:200,{inserted:!!inserted});}catch{return send(400,{error:'Invalid run'});}
  }
  return send(404,{error:'Not found'});
 });server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1');}
