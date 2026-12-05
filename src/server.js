@@ -2,10 +2,12 @@ import { createServer } from 'node:http';
 import { open, provision, authenticate, ingest, profiles } from './core.js';
 import { normalize } from './adapters.js';
 import { summarize } from './analytics.js';
+import {dashboardHtml} from './dashboard.js';
 const db=open(process.env.DB_PATH||'noetivus.sqlite');
 if(process.argv[2]==='provision') {if(!process.argv[3]) throw Error('Organization ID required'); console.log(provision(db,process.argv[3])); db.close();} else {
 const server=createServer(async(req,res)=>{
  const send=(status,data)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(data));};
+ if(req.url==='/'&&req.method==='GET'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});return res.end(dashboardHtml());}
  if(req.url==='/health'&&req.method==='GET') return send(200,{status:'ok'});
  const org=authenticate(db,req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]);
  if(!org) return send(401,{error:'Unauthorized'});
