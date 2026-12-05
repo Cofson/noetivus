@@ -27,8 +27,8 @@ The initial foundation stores normalized execution summaries, isolates tenants w
 
 ## Next milestones
 
-Provider adapters and trace ingestion; model discovery; controlled paired benchmarks; drift detection; versioned strategy registry; canary promotion and rollback. Keep benchmark and production telemetry separate. Compare identical tasks and environments, include optimizer overhead, and require quality gates before promotion.
+Live provider integrations and trace ingestion; model discovery; controlled paired benchmarks; drift detection; versioned strategy registry; canary promotion and rollback. Keep benchmark and production telemetry separate. Compare identical tasks and environments, include optimizer overhead, and require quality gates before promotion.
 
 ## Deployment limitations
 
-Local prototype only. Before external deployment add TLS, key rotation, rate limits, user identity and RBAC, audit logs, PostgreSQL migrations and operational monitoring. SQLite is used to keep the first iteration dependency-free. No live provider integrations or automatic learning jobs are included yet.
+Local prototype only. Before external deployment add TLS, key rotation, rate limits, user identity and RBAC, audit logs, PostgreSQL migrations and operational monitoring. SQLite is used to keep the first iteration dependency-free. Offline execution adapters are available for Claude Code, Codex, Ollama and generic summaries. See [adapter documentation](docs/adapters.md). No live provider integrations or automatic learning jobs are included yet.
