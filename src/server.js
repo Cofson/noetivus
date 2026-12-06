@@ -6,10 +6,15 @@ import {dashboardHtml} from './dashboard.js';
 import {securityHeaders,createRateLimiter} from './security.js';
 import {readiness} from './health.js';
 import {initRegistry,listModels} from './registry.js';
+import {startScheduler} from './scheduler.js';
+import {discoveryCycle} from './discovery-cycle.js';
 const allow=createRateLimiter();
 const db=open(process.env.DB_PATH||'noetivus.sqlite');
 initRegistry(db);
 if(process.argv[2]==='provision') {if(!process.argv[3]) throw Error('Organization ID required'); console.log(provision(db,process.argv[3])); db.close();} else {
+const discoveryOrg=process.env.DISCOVERY_ORG;
+if(discoveryOrg&&!db.prepare('SELECT id FROM organizations WHERE id=?').get(discoveryOrg))throw Error('Unknown discovery organization');
+const stopDiscovery=discoveryOrg?startScheduler(()=>discoveryCycle(db,discoveryOrg,{baseUrl:process.env.OLLAMA_URL||'http://127.0.0.1:11434'}),{intervalMs:Number(process.env.DISCOVERY_INTERVAL_MS||60000),onError:()=>console.error('Model discovery failed')}):async()=>{};
 const server=createServer(async(req,res)=>{
  for(const [k,v] of Object.entries(securityHeaders()))res.setHeader(k,v);
  const send=(status,data)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(data));};
@@ -26,4 +31,5 @@ const server=createServer(async(req,res)=>{
   try {let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){send(413,{error:'Body too large'});return;}chunks.push(chunk);} const body=JSON.parse(Buffer.concat(chunks).toString());const run=req.url==='/v1/events'?normalize(body.event,body.meta):body;const inserted=ingest(db,org,run);return send(inserted?201:200,{inserted:!!inserted});}catch{return send(400,{error:'Invalid run'});}
  }
  return send(404,{error:'Not found'});
-});server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1');}
+});for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{server.close(async()=>{await stopDiscovery();db.close();});});
+server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1');}
