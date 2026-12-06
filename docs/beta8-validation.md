@@ -1,0 +1,2 @@
+# Beta 8
+Conservative full-context fallback for global and weak lexical queries. Evidence annotations are benchmark-only, never used to select context. Repeated benchmark requests temperature 0 and seed 42; determinism is not guaranteed. Responses are stored locally in benchmark output. Existing lexical tests now use explicit exported declarations where selection is expected; no tests skipped. No semantic ranking or independent holdout dataset yet. Run annotate-benchmark.js then benchmark-repeat.js on the annotated suite.
