@@ -1,0 +1,122 @@
+[
+  {
+    "id": "arithmetic-0",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 11 + 7.",
+    "candidate": "Return only the integer: 11+7",
+    "expected": "18"
+  },
+  {
+    "id": "arithmetic-1",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 12 + 8.",
+    "candidate": "Return only the integer: 12+8",
+    "expected": "20"
+  },
+  {
+    "id": "arithmetic-2",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 13 + 9.",
+    "candidate": "Return only the integer: 13+9",
+    "expected": "22"
+  },
+  {
+    "id": "arithmetic-3",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 14 + 10.",
+    "candidate": "Return only the integer: 14+10",
+    "expected": "24"
+  },
+  {
+    "id": "arithmetic-4",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 15 + 11.",
+    "candidate": "Return only the integer: 15+11",
+    "expected": "26"
+  },
+  {
+    "id": "arithmetic-5",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 16 + 12.",
+    "candidate": "Return only the integer: 16+12",
+    "expected": "28"
+  },
+  {
+    "id": "arithmetic-6",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 17 + 13.",
+    "candidate": "Return only the integer: 17+13",
+    "expected": "30"
+  },
+  {
+    "id": "arithmetic-7",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 18 + 14.",
+    "candidate": "Return only the integer: 18+14",
+    "expected": "32"
+  },
+  {
+    "id": "arithmetic-8",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 19 + 15.",
+    "candidate": "Return only the integer: 19+15",
+    "expected": "34"
+  },
+  {
+    "id": "arithmetic-9",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 20 + 16.",
+    "candidate": "Return only the integer: 20+16",
+    "expected": "36"
+  },
+  {
+    "id": "arithmetic-10",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 21 + 17.",
+    "candidate": "Return only the integer: 21+17",
+    "expected": "38"
+  },
+  {
+    "id": "arithmetic-11",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 22 + 18.",
+    "candidate": "Return only the integer: 22+18",
+    "expected": "40"
+  },
+  {
+    "id": "arithmetic-12",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 23 + 19.",
+    "candidate": "Return only the integer: 23+19",
+    "expected": "42"
+  },
+  {
+    "id": "arithmetic-13",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 24 + 20.",
+    "candidate": "Return only the integer: 24+20",
+    "expected": "44"
+  },
+  {
+    "id": "arithmetic-14",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 25 + 21.",
+    "candidate": "Return only the integer: 25+21",
+    "expected": "46"
+  },
+  {
+    "id": "arithmetic-15",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 26 + 22.",
+    "candidate": "Return only the integer: 26+22",
+    "expected": "48"
+  },
+  {
+    "id": "arithmetic-16",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 27 + 23.",
+    "candidate": "Return only the integer: 27+23",
+    "expected": "50"
+  },
+  {
+    "id": "arithmetic-17",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 28 + 24.",
+    "candidate": "Return only the integer: 28+24",
+    "expected": "52"
+  },
+  {
+    "id": "arithmetic-18",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 29 + 25.",
+    "candidate": "Return only the integer: 29+25",
+    "expected": "54"
+  },
+  {
+    "id": "arithmetic-19",
+    "baseline": "Please carefully calculate the following arithmetic expression and return only the final integer without any other text: 30 + 26.",
+    "candidate": "Return only the integer: 30+26",
+    "expected": "56"
+  }
+]
