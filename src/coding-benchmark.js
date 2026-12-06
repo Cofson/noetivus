@@ -9,7 +9,7 @@ export async function codingBenchmark(tasks,{model,baseUrl,generate=ollamaGenera
   if(typeof t.id!=='string'||ids.has(t.id)||typeof t.expected!=='string'||!t.expected.trim()||typeof t.question!=='string')throw Error('Invalid task');ids.add(t.id);
   const start=performance.now();
   const ranked=rankContext(t.question,t.context);
-  const selected=ranked.some(i=>i.priority>0)&&ranked.filter(i=>i.required).reduce((s,i)=>s+i.tokens,0)<=t.budget?selectContext(ranked,t.budget):{items:t.context,dropped:[]};
+  const selected=ranked.some(i=>i.required||i.priority>0)&&ranked.filter(i=>i.required).reduce((s,i)=>s+i.tokens,0)<=t.budget?selectContext(ranked,t.budget):{items:t.context,dropped:[]};
   const optimizerMs=performance.now()-start;
   const prompt=items=>[t.question,...items.map(i=>i.text)].join('\n\n');
   const run=async items=>{const start=performance.now();const r=await generate({model,baseUrl,prompt:prompt(items)});const input=r.prompt_eval_count,output=r.eval_count;if(!Number.isSafeInteger(input)||input<0||!Number.isSafeInteger(output)||output<0)throw Error('Invalid token counts');return {durationMs:performance.now()-start,input,output,tokens:input+output,passed:typeof r.response==='string'&&r.response.trim()===t.expected.trim()};};
