@@ -15,7 +15,7 @@ export async function repositoryBenchmark(tasks,{model,baseUrl,generate=ollamaGe
   };
   let baseline,candidate;
   if(pairs.length%2){candidate=await run(selected.items);baseline=await run(t.context);}else{baseline=await run(t.context);candidate=await run(selected.items);}
-  pairs.push({id:t.id,baseline,candidate,optimizerMs,dropped:selected.dropped,fallback:selected.fallback});
+  pairs.push({id:t.id,baseline,candidate,optimizerMs,dropped:selected.dropped,fallback:selected.fallback,reason:selected.reason});
  }
  const baselineTokens=pairs.reduce((s,p)=>s+p.baseline.tokens,0),candidateTokens=pairs.reduce((s,p)=>s+p.candidate.tokens,0);
  const regressions=pairs.filter(p=>p.baseline.passed&&!p.candidate.passed).length;

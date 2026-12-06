@@ -1,23 +1,27 @@
 import {rankContext} from './relevance.js';
-import {selectContext} from './context.js';
-// Dependencies are explicit trusted metadata, not inferred from arbitrary source.
 export function dependencyContext(question,items,budget){
- const ranked=rankContext(question,items);
- const byId=new Map(ranked.map(i=>[i.id,i]));
+ if(!Number.isSafeInteger(budget)||budget<0)throw Error('Invalid budget');
+ const ranked=rankContext(question,items),byId=new Map(ranked.map(i=>[i.id,i]));
  if(byId.size!==items.length)throw Error('Duplicate context ID');
- const fallback=()=>({items,dropped:[],fallback:true});
- if(!ranked.some(i=>i.required||i.priority>0))return fallback();
- const roots=ranked.filter(i=>i.required||i.priority>0);
- const seen=new Set();
- function visit(i){
-  if(seen.has(i.id))return true;
+ const fallback=reason=>({items,dropped:[],fallback:true,reason});
+ const q=question.toLowerCase();
+ const explicit=ranked.filter(i=>{
+  const name=(i.path||'').split('/').pop().toLowerCase();
+  return name&&q.includes(name);
+ });
+ // Explicit filenames outweigh incidental lexical matches. Otherwise retain the conservative policy.
+ const roots=ranked.filter(i=>i.required||(explicit.length?explicit.includes(i):i.priority>0));
+ if(!roots.length)return fallback('no-relevance');
+ const seen=new Set(),pending=[...roots];
+ while(pending.length){
+  const i=pending.pop();
+  if(seen.has(i.id))continue;
   seen.add(i.id);
-  for(const id of i.dependencies||[]){if(!byId.has(id)||!visit(byId.get(id)))return false;}
-  return true;
+  for(const id of i.dependencies||[]){
+   if(!byId.has(id))return fallback('missing-dependency');
+   pending.push(byId.get(id));
+  }
  }
- for(const root of roots)if(!visit(root))return fallback();
- const marked=ranked.map(i=>({...i,required:seen.has(i.id)}));
- if(marked.filter(i=>i.required).reduce((s,i)=>s+i.tokens,0)>budget)return fallback();
- // Only include the dependency closure; unrelated optional files can introduce unresolved imports.
- return {items:items.filter(i=>seen.has(i.id)),dropped:items.filter(i=>!seen.has(i.id)).map(i=>i.id),fallback:false};
+ if(ranked.filter(i=>seen.has(i.id)).reduce((s,i)=>s+i.tokens,0)>budget)return fallback('budget-exceeded');
+ return {items:items.filter(i=>seen.has(i.id)),dropped:items.filter(i=>!seen.has(i.id)).map(i=>i.id),fallback:false,reason:explicit.length?'explicit-file':'lexical'};
 }
