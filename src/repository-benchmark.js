@@ -2,7 +2,7 @@ import {ollamaGenerate} from './providers.js';
 import {dependencyContext} from './dependency-context.js';
 import {performance} from 'node:perf_hooks';
 // Read-only repository questions; never execute generated code on the host.
-export async function repositoryBenchmark(tasks,{model,baseUrl,generate=ollamaGenerate}={}){
+export async function repositoryBenchmark(tasks,{model,baseUrl,generate=ollamaGenerate,reverseOrder=false}={}){
  if(!model||!tasks.length)throw Error('Model and tasks required');
  const pairs=[];
  for(const t of tasks){
@@ -14,7 +14,7 @@ export async function repositoryBenchmark(tasks,{model,baseUrl,generate=ollamaGe
    return {tokens:r.prompt_eval_count+r.eval_count,passed:typeof r.response==='string'&&r.response.trim()===t.expected,durationMs:performance.now()-start};
   };
   let baseline,candidate;
-  if(pairs.length%2){candidate=await run(selected.items);baseline=await run(t.context);}else{baseline=await run(t.context);candidate=await run(selected.items);}
+  if(Boolean(pairs.length%2)!==reverseOrder){candidate=await run(selected.items);baseline=await run(t.context);}else{baseline=await run(t.context);candidate=await run(selected.items);}
   pairs.push({id:t.id,baseline,candidate,optimizerMs,dropped:selected.dropped,fallback:selected.fallback,reason:selected.reason});
  }
  const baselineTokens=pairs.reduce((s,p)=>s+p.baseline.tokens,0),candidateTokens=pairs.reduce((s,p)=>s+p.candidate.tokens,0);
