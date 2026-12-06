@@ -1,0 +1,2 @@
+# Beta 3
+Dependency-aware context selection uses explicit dependency metadata and conservative fallback. Repository benchmark accepts read-only questions with expected exact answers, context entries (id, path, text, tokens, dependencies), and a budget. Strategy evidence helper requires separate training and holdout reports; it is not autonomous learning. No generated code is executed. Real repository datasets, dependency extraction, sandboxed patch verification and live multi-model validation remain pending. Run npm test on Node 22 and 24.
