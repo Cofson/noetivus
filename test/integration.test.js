@@ -16,8 +16,9 @@ test('authenticated adapter ingestion and tenant analytics',async()=>{
  const a=provision('a'),b=provision('b');
  child=spawn(process.execPath,['src/server.js'],{env,stdio:'ignore'});
  const url='http://127.0.0.1:'+port;
- let ready=false;for(let i=0;i<100;i++){try{ready=(await fetch(url+'/health')).ok;if(ready)break;}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready);
+ let ready=false;for(let i=0;i<100;i++){try{ready=(await fetch(url+'/health')).ok;if(ready)break;}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready);assert.equal((await fetch(url+'/ready')).status,200);
  const headers=key=>({authorization:'Bearer '+key,'content-type':'application/json'});
+ assert.equal((await fetch(url+'/v1/models')).status,401);assert.deepEqual(await (await fetch(url+'/v1/models',{headers:headers(a)})).json(),[]);
  const body=JSON.stringify({event:{done:true,model:'local',prompt_eval_count:10,eval_count:5,total_duration:1000000},meta:{id:'r',project:'demo',task_type:'fix',success:true,verified:true}});
  assert.equal((await fetch(url+'/v1/events',{method:'POST',headers:headers(a),body})).status,201);
  assert.equal((await fetch(url+'/v1/events',{method:'POST',headers:headers(a),body})).status,200);
