@@ -1,0 +1,2 @@
+# Beta 6
+Symbol matching recognizes simple exported declarations. It is lexical, not semantic parsing. Explicit filename and symbol roots are combined, and transitive dependencies are retained. Run the original beta 4 snapshot benchmark again, then generate the eight-question symbol suite from that same snapshot. The suite includes cross-file, implicit and absent-symbol questions. It is a development smoke test, not independent held-out evidence. Larger datasets, warm-up automation and patch verification remain pending.
