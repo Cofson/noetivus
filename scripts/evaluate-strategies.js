@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {adaptiveCycle} from '../src/adaptive.js';
+import {repeatedBenchmark} from '../src/repeated-benchmark.js';
+import {discoverOllama} from '../src/discovery.js';
+const [trainFile,holdoutFile,model]=process.argv.slice(2);
+if(!trainFile||!holdoutFile||!model)throw Error('Usage: node scripts/evaluate-strategies.js TRAIN HOLDOUT MODEL');
+const training=JSON.parse(readFileSync(trainFile,'utf8')),holdout=JSON.parse(readFileSync(holdoutFile,'utf8'));
+const baseUrl=process.env.OLLAMA_URL;
+const result=await adaptiveCycle({training,holdout,strategies:[{id:'file',chunking:false},{id:'chunk',chunking:true}],evaluate:async(tasks,s)=>{const r=await repeatedBenchmark(tasks,{model,baseUrl,chunking:s.chunking,repeats:2});return {...r,qualityGate:r.qualityGate&&r.candidatePassed===tasks.length*2&&r.baselinePassed===tasks.length*2};}});
+console.log(JSON.stringify({model,models:await discoverOllama({baseUrl}),...result},null,2));
