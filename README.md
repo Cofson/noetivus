@@ -1,12 +1,12 @@
-# Noetivus
+# Noetivus — Private Beta
 
 Intelligence, continuously refined.
 
-B2B infrastructure for measuring the cost and effectiveness of AI-assisted software engineering across models and agents.
+Measure AI engineering execution efficiency across models and agents. This private beta is for controlled evaluation, not a commercial or production-ready service.
 
 ## Quick start
 
-Requires Node.js 22.13 or newer. No external dependencies.
+Node.js 22.13+; no external dependencies.
 
 ```sh
 npm test
@@ -14,21 +14,34 @@ node src/server.js provision acme
 npm start
 ```
 
-Keep the generated organization bearer key private. Use `POST /v1/runs` to submit completed execution summaries and `GET /v1/profiles` to retrieve organization-scoped aggregates. See `example-run.json` for the schema. `cost_micros` is actual USD cost in millionths, or null when unavailable. Cached tokens are a subset of input tokens. `verified` means the submitting integration attests that independent acceptance checks were performed; the server does not verify them itself.
+Open http://127.0.0.1:3000 and enter the generated organization key. Keep it private. Submit normalized summaries using POST /v1/runs (see example-run.json) or POST /v1/events. GET /v1/profiles, /v1/analytics and /v1/models require the organization bearer key. /ready checks local database readiness.
+
+## Collect completed agent events
+
+Set NOETIVUS_KEY and NOETIVUS_META (JSON with unique batch id, project, task_type, success and provider-specific metadata). Pipe completed JSONL events into `npm run collect`. See docs/adapters.md. Verification is caller-attested; the server does not independently verify submitted outcomes. Do not submit confidential identifiers or raw prompts.
+
+## Model discovery and benchmarks
+
+Set DISCOVERY_ORG to a provisioned organization and optionally OLLAMA_URL and DISCOVERY_INTERVAL_MS before starting the server. Discovery is disabled by default.
+
+With a reachable Ollama instance and an installed model:
 
 ```sh
-curl -X POST http://127.0.0.1:3000/v1/runs -H "Authorization: Bearer $ORG_KEY" -H 'Content-Type: application/json' --data-binary @example-run.json
-curl http://127.0.0.1:3000/v1/profiles -H "Authorization: Bearer $ORG_KEY"
+npm run benchmark -- examples/benchmark-tasks.json YOUR_MODEL
 ```
 
-## Scope
+The included arithmetic tasks are smoke tests, not software engineering benchmarks. Reports include actual tokens and exact-match outcomes; do not interpret token reduction alone as a quality-preserving improvement.
 
-The initial foundation stores normalized execution summaries, isolates tenants with scoped keys, deduplicates run IDs, and groups behavioral metrics by model version, agent version, project, task type and strategy. No source code or prompt fields are stored. Identifiers must not contain confidential content. Candidate selection is an offline heuristic, not a production policy or causal benchmark.
+## Local container
 
-## Next milestones
+```sh
+docker compose build
+docker compose run --rm noetivus node src/server.js provision acme
+docker compose up -d
+```
 
-Live provider integrations and trace ingestion; model discovery; controlled paired benchmarks; drift detection; versioned strategy registry; canary promotion and rollback. Keep benchmark and production telemetry separate. Compare identical tasks and environments, include optimizer overhead, and require quality gates before promotion.
+The service binds to loopback through Compose and stores SQLite in a named volume. Do not expose it publicly. Remote private pilots require TLS and access controls.
 
-## Deployment limitations
+## Scope and limitations
 
-Local prototype only. Before external deployment add TLS, key rotation, rate limits, user identity and RBAC, audit logs, PostgreSQL migrations and operational monitoring. SQLite is used to keep the first iteration dependency-free. Offline execution adapters are available for Claude Code, Codex, Ollama and generic summaries. See [adapter documentation](docs/adapters.md). No live provider integrations or automatic learning jobs are included yet.
+One process, SQLite, simple dashboard, completed-event adapters, opt-in discovery and paired benchmark runner. Strategy evolution and PostgreSQL adapters remain experimental modules; automatic strategy deployment, SSO, public hosting and independent security validation are not included. No measured savings are claimed. See [beta architecture audit](docs/beta-audit.md).
