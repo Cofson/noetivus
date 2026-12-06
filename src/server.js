@@ -18,6 +18,7 @@ const stopDiscovery=discoveryOrg?startScheduler(()=>discoveryCycle(db,discoveryO
 const server=createServer(async(req,res)=>{
  for(const [k,v] of Object.entries(securityHeaders()))res.setHeader(k,v);
  const send=(status,data)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(data));};
+ try {
  if(req.url==='/'&&req.method==='GET'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});return res.end(dashboardHtml());}
  if(req.url==='/health'&&req.method==='GET') return send(200,{status:'ok'});
  if(req.url==='/ready'&&req.method==='GET'){const state=readiness(db);return send(state.ready?200:503,state);}
@@ -31,5 +32,6 @@ const server=createServer(async(req,res)=>{
   try {let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){send(413,{error:'Body too large'});return;}chunks.push(chunk);} const body=JSON.parse(Buffer.concat(chunks).toString());const run=req.url==='/v1/events'?normalize(body.event,body.meta):body;const inserted=ingest(db,org,run);return send(inserted?201:200,{inserted:!!inserted});}catch{return send(400,{error:'Invalid run'});}
  }
  return send(404,{error:'Not found'});
-});for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{server.close(async()=>{await stopDiscovery();db.close();});});
+ }catch{if(!res.headersSent)send(500,{error:'Internal error'});else res.destroy();}
+});server.requestTimeout=30000;server.headersTimeout=10000;for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{server.close(async()=>{await stopDiscovery();db.close();});});
 server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1');}
