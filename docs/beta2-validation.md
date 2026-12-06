@@ -1,0 +1,3 @@
+# Beta 2 validation
+Run npm test, then node scripts/generate-benchmark.js and node scripts/benchmark-coding.js benchmark-expanded.json MODEL.
+Repeat with another installed Ollama model. The generated suite contains 100 synthetic cases across ten JavaScript patterns, not 100 independent real-world coding tasks. Context relevance uses lexical overlap, preserves explicitly required items and falls back when no signal exists or required context exceeds budget. Token budgets are supplied estimates; actual usage comes from Ollama. Timings include request latency and may reflect model caching. No adaptive learning or executable patch verification is claimed. Do not enable automatic production context removal on this evidence alone.
