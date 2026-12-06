@@ -12,6 +12,9 @@ export function dependencyContext(question,items,budget){
  });
  // Explicit filenames outweigh incidental lexical matches. Otherwise retain the conservative policy.
  const symbols=symbolRoots(question,ranked);
+ // Absence claims require the entire supplied corpus; weak lexical matches are not evidence.
+ if(/\b(?:is there|does .* exist|anywhere|all files|no such|nonexistent)\b/i.test(question))return fallback('global-query');
+ if(!explicit.length&&!symbols.length&&!ranked.some(i=>i.required))return fallback('low-confidence');
  const roots=ranked.filter(i=>i.required||explicit.includes(i)||symbols.includes(i)||(!explicit.length&&!symbols.length&&i.priority>0));
  if(!roots.length)return fallback('no-relevance');
  const seen=new Set(),pending=[...roots];
