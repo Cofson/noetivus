@@ -1,0 +1,3 @@
+# Executable benchmark validation
+Level 2 user-reported: 811 baseline tokens, 259 candidate tokens, 4/4 each, 68.06% reduction, 1.62 ms selector time. Small synthetic sample; latency includes model warm-up and is not a controlled speed comparison.
+Levels 3–5 use disposable Docker containers, no network, read-only filesystem, non-root user, resource limits and VM timeout. Docker Desktop must be running and node:24-bookworm-slim pulled beforehand. Containers reduce risk but are not an absolute security boundary. No host mounts or secrets. Run only on a trusted test machine. Fixtures are small synthetic tasks; multi-file tasks test context integration, not actual repository patching.
