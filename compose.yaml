@@ -1,0 +1,15 @@
+services:
+  noetivus:
+    build: .
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - noetivus-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'node', '-e', 'fetch("http://127.0.0.1:3000/ready").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  noetivus-data:
