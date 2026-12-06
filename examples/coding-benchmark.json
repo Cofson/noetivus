@@ -1,0 +1,254 @@
+[
+  {
+    "id": "js-output-0",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "6",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 2; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-1",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "9",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 3; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-2",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "12",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 4; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-3",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "15",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 5; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-4",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "18",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 6; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-5",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "21",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 7; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-6",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "24",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 8; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-7",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "27",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 9; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-8",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "30",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 10; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-9",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "33",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 11; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-10",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "36",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 12; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  },
+  {
+    "id": "js-output-11",
+    "question": "Evaluate the JavaScript snippet. Return only the integer output.",
+    "expected": "39",
+    "budget": 30,
+    "context": [
+      {
+        "id": "code",
+        "text": "const n = 13; console.log(n * 3);",
+        "tokens": 20,
+        "priority": 10,
+        "required": true
+      },
+      {
+        "id": "unrelated",
+        "text": "Unrelated project documentation: the deployment pipeline uses a staging environment, a release checklist, a changelog, and a manual approval process. These details do not affect the snippet.",
+        "tokens": 45,
+        "priority": 0
+      }
+    ]
+  }
+]
