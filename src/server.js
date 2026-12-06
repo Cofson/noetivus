@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { open, provision, authenticate, ingest, profiles } from './core.js';
-import { normalize } from './adapters.js';
+import { agentSummary } from './agent-summary.js';
+import { projectAnalytics } from './project-analytics.js';
 import { summarize } from './analytics.js';
 import {dashboardHtml} from './dashboard.js';
 import {securityHeaders,createRateLimiter} from './security.js';
@@ -27,9 +28,10 @@ const server=createServer(async(req,res)=>{
  if(!allow(org))return send(429,{error:'Rate limit exceeded'});
  if(req.url==='/v1/models'&&req.method==='GET')return send(200,listModels(db,org));
  if(req.url==='/v1/profiles'&&req.method==='GET') return send(200,profiles(db,org));
+ if(req.url==='/v1/analytics/projects'&&req.method==='GET')return send(200,projectAnalytics(profiles(db,org)));
  if(req.url==='/v1/analytics'&&req.method==='GET') return send(200,summarize(profiles(db,org)));
  if(['/v1/runs','/v1/events'].includes(req.url)&&req.method==='POST'){
-  try {let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){send(413,{error:'Body too large'});return;}chunks.push(chunk);} const body=JSON.parse(Buffer.concat(chunks).toString());const run=req.url==='/v1/events'?normalize(body.event,body.meta):body;const inserted=ingest(db,org,run);return send(inserted?201:200,{inserted:!!inserted});}catch{return send(400,{error:'Invalid run'});}
+  try {let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){send(413,{error:'Body too large'});return;}chunks.push(chunk);} const body=JSON.parse(Buffer.concat(chunks).toString());const run=req.url==='/v1/events'?agentSummary(body.event,body.meta):body;const inserted=ingest(db,org,run);return send(inserted?201:200,{inserted:!!inserted});}catch{return send(400,{error:'Invalid run'});}
  }
  return send(404,{error:'Not found'});
  }catch{if(!res.headersSent)send(500,{error:'Internal error'});else res.destroy();}

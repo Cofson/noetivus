@@ -1,0 +1,2 @@
+# Stabilization
+CI runs on pull requests and main pushes only, with Node 22 and 24 and no automatic concurrency cancellation. Project analytics is exposed at authenticated GET /v1/analytics/projects; event ingestion uses the existing summary adapter. Trace indices now refer to original event positions. Historical cancelled runs remain. Pending: actual parser, live agent hooks, external sandbox, independent benchmark and security review.
