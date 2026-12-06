@@ -1,0 +1,2 @@
+# Beta 5 validation
+Reuse the existing beta 4 benchmark-repository.json without regenerating it, so source snapshots and questions remain identical. Explicit filename matching is a heuristic, not proof that other files are irrelevant. Required files and transitive dependencies remain protected. Questions without filename matches retain the previous conservative lexical policy. Report fallback reasons and compare token savings and regressions. Symbol ranking, chunking, adaptive budgets and warm-up automation are deferred.
