@@ -1,0 +1,4 @@
+# Consolidated development beta
+Run npm test, then the existing symbol and chunk regression benchmarks. Evaluate separate training and holdout datasets with scripts/evaluate-strategies.js. The CLI evaluates file and chunk strategies on Ollama and requires all exact-match tasks to pass before selection. It reports a recommendation only; no automatic activation or persistent learning.
+Optional Docker smoke: docker pull node:24-bookworm-slim, then node scripts/check-sandbox.js. This checks a fixed non-root process with restricted container flags; it is not independent isolation verification and does not execute generated code.
+Remaining blockers: automatic parser integration, live agent interception, persistent adaptive policy, independent engineering dataset, actual generated-code verification and independent security review. Do not mark beta readiness true based on these smoke tests.

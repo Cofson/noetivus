@@ -45,3 +45,7 @@ The service binds to loopback through Compose and stores SQLite in a named volum
 ## Scope and limitations
 
 One process, SQLite, simple dashboard, completed-event adapters, opt-in discovery and paired benchmark runner. Strategy evolution and PostgreSQL adapters remain experimental modules; automatic strategy deployment, SSO, public hosting and independent security validation are not included. No measured savings are claimed. See [beta architecture audit](docs/beta-audit.md).
+
+## Development validation
+
+See [consolidated beta validation](docs/beta20.md) for regression commands, holdout strategy evaluation and the optional restricted Docker smoke test. These are not production readiness evidence.
