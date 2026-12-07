@@ -18,3 +18,14 @@ export function validateAnswer(response,expected,type='exact'){
  const normalize=s=>s.split(',').map(x=>{x=x.trim();return /^sha-?256$/i.test(x)?'sha256':x;}).join(',');
  return normalize(a)===normalize(e);
 }
+
+export function diagnoseAnswer(response,expected,type='exact'){
+ const passed=validateAnswer(response,expected,type);
+ if(passed)return {passed,category:response.trim()===expected?'exact-match':'normalized-match'};
+ if(typeof response!=='string'||!response.trim())return {passed,category:'missing-answer'};
+ if(type==='json'){
+  const raw=response.trim().replace(/^\x60\x60\x60(?:json|text)?[ \t]*\r?\n([\s\S]*?)\r?\n\x60\x60\x60$/i,'$1').replace(/^\x60([^\x60\r\n]+)\x60$/,'$1');
+  try{JSON.parse(raw);}catch{return {passed,category:'invalid-json'};}
+ }
+ return {passed,category:'answer-mismatch'};
+}
