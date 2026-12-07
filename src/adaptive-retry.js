@@ -10,14 +10,16 @@ const repair={
  'invalid-source':'Return a nonempty standalone JavaScript function only.',
  'output-mismatch':'Check the function parameter order, exact return type, boundary conditions and business rules. Do not invent additional requirements.'
 };
-export async function adaptiveRetry(task,{execute=verifiedExecution,maxAttempts=2,enabled=false,generationOptions={},retryTokenBudget=4096,...options}={}){
+export async function adaptiveRetry(task,{execute=verifiedExecution,maxAttempts=2,enabled=false,generationOptions={},retryTokenBudget=4096,recoveryRecommend,...options}={}){
  if(!Number.isSafeInteger(maxAttempts)||maxAttempts<1||maxAttempts>4)throw Error('Invalid attempt limit');
  if(!Number.isSafeInteger(retryTokenBudget)||retryTokenBudget<0)throw Error('Invalid retry budget');
- const attempts=[],skippedStages=[];let version,stopReason='attempt-limit';
+ const attempts=[],skippedStages=[];let version,preferred=null,stopReason='attempt-limit';
  for(let i=0;i<maxAttempts;i++){
   const previous=attempts.at(-1),reason=previous&&failureCategory(previous);
   if(previous&&!reason){stopReason='unclassified-or-infrastructure';break;}
-  const stage=i===0?'initial':i===1?'repair':i===2?'expand':'full';
+  if(i===1&&enabled&&recoveryRecommend)preferred=recoveryRecommend({model:options.model,version,mode:'candidate',task,category:reason});
+  const stages=preferred==='full'?['initial','full']:preferred==='expand'?['initial','expand','full']:['initial','repair','expand','full'];
+  const stage=stages[i];if(!stage)break;
   const question=i?task.question+'\n'+repair[reason]:task.question;
   // Conservative estimate, not a provider-enforced total token cap.
   const spent=attempts.slice(1).reduce((s,a)=>s+a.tokens,0);
@@ -30,5 +32,5 @@ export async function adaptiveRetry(task,{execute=verifiedExecution,maxAttempts=
   if(run.verified){stopReason='verified';break;}
  }
  const last=attempts.at(-1),sum=k=>attempts.reduce((s,a)=>s+a[k],0);
- return {...last,skippedStages,inputTokens:sum('inputTokens'),outputTokens:sum('outputTokens'),tokens:sum('tokens'),durationMs:sum('durationMs'),missingEvidence:[...new Set(attempts.flatMap(a=>a.missingEvidence??[]))],contextReduced:attempts.some(a=>a.contextReduced),strategy:attempts[0].strategy,fallback:attempts[0].fallback,fullContextRetry:enabled&&attempts.some(a=>a.recoveryStage==='full'),retryTokens:attempts.slice(1).reduce((s,a)=>s+a.tokens,0),stopReason,attempts};
+ return {...last,preferredRecovery:preferred,skippedStages,inputTokens:sum('inputTokens'),outputTokens:sum('outputTokens'),tokens:sum('tokens'),durationMs:sum('durationMs'),missingEvidence:[...new Set(attempts.flatMap(a=>a.missingEvidence??[]))],contextReduced:attempts.some(a=>a.contextReduced),strategy:attempts[0].strategy,fallback:attempts[0].fallback,fullContextRetry:enabled&&attempts.some(a=>a.recoveryStage==='full'),retryTokens:attempts.slice(1).reduce((s,a)=>s+a.tokens,0),stopReason,attempts};
 }
