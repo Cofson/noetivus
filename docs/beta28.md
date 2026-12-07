@@ -1,0 +1,1 @@
+Normalize a single complete JavaScript Markdown fence and retain bounded verification status diagnostics without raw generated code or stderr. This does not establish the original failure cause. Re-run the existing smoke benchmark before measuring optimization on contextual tasks.

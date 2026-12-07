@@ -1,12 +1,18 @@
 import {localExecution} from './local-execution.js';
 import {verifyCode} from './verify-code.js';
+export function normalizeSource(value){
+ if(typeof value!=='string')return null;
+ const text=value.trim();
+ const fenced=text.match(/^```(?:javascript|js)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/i);
+ return fenced?fenced[1]:text;
+}
 export async function verifiedExecution(task,{execute=localExecution,verify=verifyCode,...options}={}){
  if(!Array.isArray(task.cases)||!task.cases.length)throw Error('Verification cases required');
  const start=performance.now();
  const run=await execute({...options,question:task.question+'\nReturn only JavaScript defining a synchronous function named solution. No markdown.',items:task.context,budget:task.budget});
- const source=run.response?.response;
+ const source=normalizeSource(run.response?.response);
  const input=run.response?.prompt_eval_count,output=run.response?.eval_count;
  if(![input,output].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid token counts');
  const verification=typeof source==='string'&&Buffer.byteLength(source)<=65536?await verify({source,cases:task.cases}):{verified:false};
- return {strategy:run.strategy,fallback:run.fallback,inputTokens:input,outputTokens:output,tokens:input+output,durationMs:performance.now()-start,verified:verification.verified===true};
+ return {strategy:run.strategy,fallback:run.fallback,inputTokens:input,outputTokens:output,tokens:input+output,durationMs:performance.now()-start,verified:verification.verified===true,verification:{results:verification.results??[],reason:verification.reason??null}};
 }
