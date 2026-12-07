@@ -5,9 +5,10 @@ import {discoverOllama} from './discovery.js';
 import {ollamaGenerate} from './providers.js';
 export async function localExecution({question,items,budget,model,baseUrl,store,discover=discoverOllama,generate=ollamaGenerate,enabled=false,ast=false}){
  const identity=(await discover({baseUrl})).find(m=>m.model===model);
- if(!identity)throw Error('Model unavailable');
+ if(!identity||!identity.version||identity.version==='unknown')throw Error('Model unavailable');
  const key={...identity,agent:'noetivus-local',agent_version:ast?'2':'1'};
- const strategy=enabled?store.get(key):null;
+ const stored=enabled?store.get(key):null;
+ const strategy=['file','chunk'].includes(stored)?stored:null;
  const whole=strategy?dependencyContext(question,ast?indexItems(items):items,budget):{items,fallback:true,reason:'baseline'};
  const selected=strategy==='chunk'?chunkContext(question,whole):whole;
  const response=await generate({model,baseUrl,prompt:[question,...selected.items.map(i=>i.path+'\n'+i.text)].join('\n\n')});

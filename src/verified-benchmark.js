@@ -11,5 +11,5 @@ export async function verifiedBenchmark(tasks,{execute=verifiedExecution,...opti
  const summarize=key=>{const runs=pairs.map(p=>p[key]),tokens=runs.reduce((s,r)=>s+r.tokens,0),passed=runs.filter(r=>r.verified).length;return {tokens,passed,tokensPerVerifiedSuccess:passed?tokens/passed:null};};
  const baseline=summarize('baseline'),candidate=summarize('candidate');
  const regressions=pairs.filter(p=>p.baseline.verified&&!p.candidate.verified).length;
- return {pairs,baseline,candidate,regressions,tokenReduction:baseline.tokens?1-candidate.tokens/baseline.tokens:null,qualityGate:baseline.passed===tasks.length&&candidate.passed===tasks.length&&regressions===0,policyApplied:pairs.some(p=>p.candidate.strategy!=='baseline'&&!p.candidate.fallback)};
+ return {pairs,baseline,candidate,regressions,tokenReduction:baseline.tokens?1-candidate.tokens/baseline.tokens:null,qualityGate:baseline.passed===tasks.length&&candidate.passed===tasks.length&&regressions===0,policyApplied:pairs.some(p=>['file','chunk'].includes(p.candidate.strategy)&&p.candidate.fallback===false)};
 }
