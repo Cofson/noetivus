@@ -6,9 +6,10 @@ Measure AI engineering execution efficiency across models and agents. This priva
 
 ## Quick start
 
-Node.js 22.13+; no external dependencies.
+Node.js 22.13+; install the pinned Acorn dependency.
 
 ```sh
+npm install --ignore-scripts
 npm test
 node src/server.js provision acme
 npm start
@@ -48,4 +49,4 @@ One process, SQLite, simple dashboard, completed-event adapters, opt-in discover
 
 ## Development validation
 
-See [consolidated beta validation](docs/beta20.md) for regression commands, holdout strategy evaluation and the optional restricted Docker smoke test. These are not production readiness evidence.
+See [current validation checklist](docs/beta27.md) and [consolidated beta validation](docs/beta20.md) for regression commands, holdout strategy evaluation and the optional restricted Docker smoke test. These are not production readiness evidence.
