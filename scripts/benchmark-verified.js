@@ -1,3 +1,4 @@
+import {capabilityProfiles} from '../src/capability-profile.js';
 import {openRecoveryLearning} from '../src/recovery-learning.js';
 import {openRecoveryMemory} from '../src/recovery-memory.js';
 import {validateDataset} from '../src/dataset-validation.js';
@@ -17,4 +18,5 @@ try{const report=await verifiedBenchmark(tasks,{recoveryRecommend:mode==='holdou
 if(process.env.NOETIVUS_RECOVERY_DB){const memory=openRecoveryMemory(process.env.NOETIVUS_RECOVERY_DB);try{memory.record(model,report);report.recoveryMemory=memory.summary();}finally{memory.close();}}
 if(mode==='train')learning.record(model,tasks,report);
 report.recoveryMode=mode;
+report.capabilities=capabilityProfiles(tasks,report);
 console.log(JSON.stringify(report,null,2));}finally{learning?.close();store.close();}
