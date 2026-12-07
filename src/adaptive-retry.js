@@ -2,9 +2,10 @@ import {verifiedExecution} from './verified-execution.js';
 export function failureCategory(run){
  if(run.verification?.reason==='syntax-error'||run.verification?.reason==='invalid-source')return run.verification.reason;
  const failure=run.verification?.results?.find(r=>!r.passed);
- return failure?.cleanup===true&&failure.reason==='output-mismatch'?'output-mismatch':null;
+ return failure?.cleanup===true&&['output-mismatch','runtime-error'].includes(failure.reason)?failure.reason:null;
 }
 const repair={
+ 'runtime-error':'Ensure solution is defined and synchronous, and does not throw for valid inputs.',
  'syntax-error':'Return valid standalone JavaScript, without imports, exports or prose.',
  'invalid-source':'Return a nonempty standalone JavaScript function only.',
  'output-mismatch':'Check the function parameter order, exact return type, boundary conditions and business rules. Do not invent additional requirements.'
@@ -20,7 +21,7 @@ export async function adaptiveRetry(task,{execute=verifiedExecution,maxAttempts=
   const question=i?task.question+'\n'+repair[reason]:task.question;
   // Conservative estimate, not a provider-enforced total token cap.
   const spent=attempts.slice(1).reduce((s,a)=>s+a.tokens,0);
-  const estimate=(stage==='full'||stage==='expand'||!enabled)?Math.ceil((question.length+(task.context??[]).reduce((s,x)=>s+x.text.length+x.path.length,0))/2)+512:(previous?.inputTokens??0)+640;
+  const estimate=(stage==='full'||stage==='expand'||!enabled)?Math.ceil((question.length+(task.context??[]).reduce((s,x)=>s+x.text.length+x.path.length,0))/3)+640:(previous?.inputTokens??0)+640;
   if(i&&spent+estimate>retryTokenBudget){stopReason='retry-budget-estimate';break;}
   const run=await execute({...task,question},{...options,enabled:enabled&&stage!=='full',recoveryStage:stage,expectedVersion:version,generationOptions:{...generationOptions,temperature:0,seed:42+i,...(i?{num_predict:512}:{})}});
   if(version&&run.modelVersion!==version)throw Error('Model changed between attempts');
