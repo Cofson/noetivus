@@ -12,3 +12,9 @@ test('yes-no accepts only a single matching answer',()=>{
  assert.equal(validateAnswer('maybe','maybe','yes-no'),false);
  assert.equal(validateAnswer('No.','no'),false);
 });
+
+test('compact fenced literals preserve strict answer matching',()=>{
+ for(const literal of ['null','undefined','true','false'])assert.equal(validateAnswer('```'+literal+'```',literal,'javascript-literal'),true);
+ for(const a of ['```undefined```','```null;```','```"null"```','```null``` extra','```null or undefined```'])assert.equal(validateAnswer(a,'null','javascript-literal'),false);
+ assert.equal(validateAnswer('```null```','null','exact'),false);
+});
