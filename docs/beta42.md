@@ -1,0 +1,1 @@
+Advisory routing uses operator supplied USD per million tokens, exact model digest, task category and minimum distinct tasks. Not automatic execution or statistical certification. Upstream dataset expansion blocked by unavailable source path; existing pilot unchanged. No live validation.
