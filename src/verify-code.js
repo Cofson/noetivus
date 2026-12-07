@@ -22,7 +22,7 @@ export async function verifyCode({source,cases,image='node:24-bookworm-slim'}){
   const cleanup=await run(['rm','-f',container],'',10000);
   let matched=false;try{matched=JSON.stringify(JSON.parse(result.output))===JSON.stringify(c.expected);}catch{}
   const passed=result.exitCode===0&&!result.timedOut&&!result.overflow&&cleanup.exitCode===0&&matched;
-  results.push({index:i,passed,timedOut:result.timedOut,cleanup:cleanup.exitCode===0});
+  results.push({index:i,passed,timedOut:result.timedOut,cleanup:cleanup.exitCode===0,exitCode:result.exitCode,reason:passed?null:result.timedOut?'timeout':result.overflow?'output-limit':cleanup.exitCode!==0?'cleanup-failed':result.exitCode!==0?'execution-error':'output-mismatch'});
   if(!passed)break;
  }
  return {verified:results.length===cases.length&&results.every(r=>r.passed),results};
