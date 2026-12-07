@@ -1,0 +1,61 @@
+[
+  {
+    "id": "clamp",
+    "question": "Implement solution(value,min,max) to clamp a number to inclusive bounds. Assume min <= max.",
+    "context": [],
+    "budget": 0,
+    "cases": [
+      {
+        "args": [
+          -5,
+          0,
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          15,
+          0,
+          10
+        ],
+        "expected": 10
+      },
+      {
+        "args": [
+          5,
+          0,
+          10
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  {
+    "id": "unique",
+    "question": "Implement solution(values) returning unique strings in first occurrence order.",
+    "context": [],
+    "budget": 0,
+    "cases": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      }
+    ]
+  }
+]
