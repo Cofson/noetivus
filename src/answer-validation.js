@@ -4,7 +4,7 @@ export function validateAnswer(response,expected,type='exact'){
  if(type==='exact')return response.trim()===expected;
  const unwrap=s=>{s=s.trim();const fence=s.match(/^\x60\x60\x60(?:json|text)?[ \t]*\r?\n([\s\S]*?)\r?\n\x60\x60\x60$/i);if(fence)return fence[1].trim();const inline=s.match(/^\x60([^\x60\r\n]+)\x60$/);return inline?inline[1].trim():s;};
  if(type==='javascript-literal'){
- const literal=s=>{const v=s.trim();const m=v.match(/^\x60\x60\x60(?:javascript|js)[ \t]*\r?\n([\s\S]*?)\r?\n\x60\x60\x60$/i);return m?m[1].trim():unwrap(v);};
+ const literal=s=>{const v=s.trim();const m=v.match(/^\x60\x60\x60(?:javascript|js)[ \t]*\r?\n([\s\S]*?)\r?\n\x60\x60\x60$/i);const compact=v.match(/^\x60\x60\x60(null|undefined|true|false)\x60\x60\x60$/);return m?m[1].trim():compact?compact[1]:unwrap(v);};
  const a=literal(response),e=literal(expected);
  return /^(?:null|undefined|true|false)$/.test(e)&&a===e;
  }
