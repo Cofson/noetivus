@@ -1,0 +1,16 @@
+import {dependencyContext} from './dependency-context.js';
+import {chunkContext} from './chunks.js';
+import {discoverOllama} from './discovery.js';
+import {ollamaGenerate} from './providers.js';
+export async function localExecution({question,items,budget,model,baseUrl,store,discover=discoverOllama,generate=ollamaGenerate,enabled=false}){
+ const identity=(await discover({baseUrl})).find(m=>m.model===model);
+ if(!identity)throw Error('Model unavailable');
+ const key={...identity,agent:'noetivus-local',agent_version:'1'};
+ const strategy=enabled?store.get(key):null;
+ const whole=strategy?dependencyContext(question,items,budget):{items,fallback:true,reason:'baseline'};
+ const selected=strategy==='chunk'?chunkContext(question,whole):whole;
+ const response=await generate({model,baseUrl,prompt:[question,...selected.items.map(i=>i.path+'\n'+i.text)].join('\n\n')});
+ const after=(await discover({baseUrl})).find(m=>m.model===model);
+ if(after?.version!==identity.version)throw Error('Model changed during execution');
+ return {strategy:strategy??'baseline',fallback:selected.fallback,reason:selected.reason,response};
+}
