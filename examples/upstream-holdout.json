@@ -73,6 +73,30 @@
           "x"
         ],
         "expected": "a"
+      },
+      {
+        "args": [
+          "",
+          3,
+          "x"
+        ],
+        "expected": ""
+      },
+      {
+        "args": [
+          "a\n\t\nb\n",
+          2,
+          "x"
+        ],
+        "expected": "xxa\n\t\nxxb\n"
+      },
+      {
+        "args": [
+          " a\r\nb",
+          2,
+          "ab"
+        ],
+        "expected": "abab a\r\nababb"
       }
     ]
   },
@@ -121,6 +145,24 @@
           "\"'"
         ],
         "expected": "&quot;&#39;"
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": ""
+      },
+      {
+        "args": [
+          "🦄 & 🐐"
+        ],
+        "expected": "🦄 &amp; 🐐"
+      },
+      {
+        "args": [
+          "&amp;"
+        ],
+        "expected": "&amp;amp;"
       }
     ]
   }
