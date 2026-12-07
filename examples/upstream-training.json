@@ -1,0 +1,134 @@
+[
+  {
+    "id": "escape-string-regexp",
+    "question": "Implement solution(input) returning the minimally escaped regular expression string, including hexadecimal escape for hyphen. Follow the documented behavior. Refer to escape-string-regexp/readme.md and escape-string-regexp/test.js.",
+    "repository": "https://github.com/sindresorhus/escape-string-regexp",
+    "commit": "a7f7dabaf336bda98d2166848af15d9168b10bcf",
+    "sourceIssue": "Documented behavior and upstream tests (not an issue)",
+    "task_type": "string-utility",
+    "context": [
+      {
+        "id": "readme.md",
+        "path": "escape-string-regexp/readme.md",
+        "text": "# escape-string-regexp\n\n> Escape RegExp special characters\n\n> [!TIP]\n> This is now available natively as [`RegExp.escape()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape).\n\n## Install\n\n```sh\nnpm install escape-string-regexp\n```\n\n## Usage\n\n```js\nimport escapeStringRegexp from 'escape-string-regexp';\n\nconst escapedString = escapeStringRegexp('How much $ for a 🦄?');\n//=> 'How much \\\\$ for a 🦄\\\\?'\n\nnew RegExp(escapedString);\n```\n\nYou can also use this to escape a string that is inserted into the middle of a regex, for example, into a character class.\n\nOnly the minimal amount of escaping is done, and developers are expected to insert escaped strings at safe positions in a `RegExp`. This keeps the output simple and gives you the best results in most cases. For edge case placements of escaped strings (such as immediately following `\\0` or `\\c`), the escaped value can change the meaning of the preceding or following token. If fully context-aware escaping is needed, consider interpolating a string using the [`regex`](https://github.com/slevithan/regex#interpolating-escaped-strings) package.\n",
+        "tokens": 384,
+        "dependencies": []
+      },
+      {
+        "id": "test.js",
+        "path": "escape-string-regexp/test.js",
+        "text": "import test from 'ava';\nimport escapeStringRegexp from './index.js';\n\ntest('main', t => {\n\tt.is(\n\t\tescapeStringRegexp('\\\\ ^ $ * + ? . ( ) | { } [ ]'),\n\t\t'\\\\\\\\ \\\\^ \\\\$ \\\\* \\\\+ \\\\? \\\\. \\\\( \\\\) \\\\| \\\\{ \\\\} \\\\[ \\\\]'\n\t);\n});\n\ntest('escapes `-` in a way compatible with PCRE', t => {\n\tt.is(\n\t\tescapeStringRegexp('foo - bar'),\n\t\t'foo \\\\x2d bar'\n\t);\n});\n\ntest('escapes `-` in a way compatible with the Unicode flag', t => {\n\tt.regex(\n\t\t'-',\n\t\tnew RegExp(escapeStringRegexp('-'), 'u')\n\t);\n});\n",
+        "tokens": 162,
+        "dependencies": []
+      },
+      {
+        "id": "package.json",
+        "path": "escape-string-regexp/package.json",
+        "text": "{\n\t\"name\": \"escape-string-regexp\",\n\t\"version\": \"5.0.0\",\n\t\"description\": \"Escape RegExp special characters\",\n\t\"license\": \"MIT\",\n\t\"repository\": \"sindresorhus/escape-string-regexp\",\n\t\"funding\": \"https://github.com/sponsors/sindresorhus\",\n\t\"author\": {\n\t\t\"name\": \"Sindre Sorhus\",\n\t\t\"email\": \"sindresorhus@gmail.com\",\n\t\t\"url\": \"https://sindresorhus.com\"\n\t},\n\t\"type\": \"module\",\n\t\"exports\": \"./index.js\",\n\t\"types\": \"./index.d.ts\",\n\t\"sideEffects\": false,\n\t\"engines\": {\n\t\t\"node\": \">=12\"\n\t},\n\t\"scripts\": {\n\t\t\"test\": \"xo && ava && tsd\"\n\t},\n\t\"files\": [\n\t\t\"index.js\",\n\t\t\"index.d.ts\"\n\t],\n\t\"keywords\": [\n\t\t\"escape\",\n\t\t\"regex\",\n\t\t\"regexp\",\n\t\t\"regular\",\n\t\t\"expression\",\n\t\t\"string\",\n\t\t\"special\",\n\t\t\"characters\"\n\t],\n\t\"devDependencies\": {\n\t\t\"ava\": \"^3.15.0\",\n\t\t\"tsd\": \"^0.14.0\",\n\t\t\"xo\": \"^0.38.2\"\n\t}\n}\n",
+        "tokens": 261,
+        "dependencies": []
+      },
+      {
+        "id": "license",
+        "path": "escape-string-regexp/license",
+        "text": "MIT License\n\nCopyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n",
+        "tokens": 373,
+        "dependencies": []
+      }
+    ],
+    "budget": 1180,
+    "evidenceIds": [
+      "readme.md",
+      "test.js"
+    ],
+    "cases": [
+      {
+        "args": [
+          "a.b?"
+        ],
+        "expected": "a\\.b\\?"
+      },
+      {
+        "args": [
+          "foo - bar"
+        ],
+        "expected": "foo \\x2d bar"
+      },
+      {
+        "args": [
+          "[x]"
+        ],
+        "expected": "\\[x\\]"
+      }
+    ]
+  },
+  {
+    "id": "strip-final-newline",
+    "question": "Implement solution(input) for string inputs only, stripping exactly one final LF or CRLF, preserving lone CR and other whitespace. Refer to strip-final-newline/readme.md and strip-final-newline/test.js.",
+    "repository": "https://github.com/sindresorhus/strip-final-newline",
+    "commit": "4e80ba16dc381d4b86f5fb686cf66805d83a9c12",
+    "sourceIssue": "Documented behavior and upstream tests (not an issue)",
+    "task_type": "string-utility",
+    "context": [
+      {
+        "id": "readme.md",
+        "path": "strip-final-newline/readme.md",
+        "text": "# strip-final-newline\n\n> Strip the final [newline character](https://en.wikipedia.org/wiki/Newline) from a string or Uint8Array.\n\nThis can be useful when parsing the output of, for example, `ChildProcess#execFile()`, as [binaries usually output a newline at the end](https://stackoverflow.com/questions/729692/why-should-text-files-end-with-a-newline). You cannot use `stdout.trimEnd()` for this as it removes all trailing newlines and whitespaces at the end.\n\n## Install\n\n```sh\nnpm install strip-final-newline\n```\n\n## Usage\n\n```js\nimport stripFinalNewline from 'strip-final-newline';\n\nstripFinalNewline('foo\\nbar\\n\\n');\n//=> 'foo\\nbar\\n'\n\nconst uint8Array = new TextEncoder().encode('foo\\nbar\\n\\n')\nnew TextDecoder().decode(stripFinalNewline(uint8Array));\n//=> 'foo\\nbar\\n'\n```\n\n## Performance\n\nWhen using an `Uint8Array`, the original value is referenced, not copied. This is much more efficient, requires almost no memory, and remains milliseconds fast even on very large inputs.\n\nIf you'd like to ensure that modifying the return value does not also modify the value passed as input, please use `.slice()`.\n\n```js\nconst value = new TextDecoder().decode(stripFinalNewline(uint8Array).slice());\n```\n",
+        "tokens": 401,
+        "dependencies": []
+      },
+      {
+        "id": "test.js",
+        "path": "strip-final-newline/test.js",
+        "text": "import test from 'ava';\nimport stripFinalNewline from './index.js';\n\nconst invalidType = async (t, input) => {\n\tt.throws(() => {\n\t\tstripFinalNewline(input);\n\t}, {\n\t\tmessage: /Input must be/,\n\t});\n};\n\ntest('Invalid type - boolean', invalidType, true);\ntest('Invalid type - DataView', invalidType, new DataView(new ArrayBuffer(0)));\ntest('Invalid type - Uint16Array', invalidType, new Uint16Array(new ArrayBuffer(0)));\n\nconst assertStrip = async (t, convert, input, output) => {\n\tt.deepEqual(stripFinalNewline(convert(input)), convert(output));\n};\n\nconst inputs = [\n\t'foo\\n',\n\t'foo\\nbar\\n',\n\t'foo\\n\\n\\n',\n\t'foo\\r\\n',\n\t'foo\\r',\n\t'foo\\n\\r\\n',\n];\n\nconst outputs = [\n\t'foo',\n\t'foo\\nbar',\n\t'foo\\n\\n',\n\t'foo',\n\t'foo\\r',\n\t'foo\\n',\n];\n\nconst identity = input => input;\n\ntest('string - LF', assertStrip, identity, inputs[0], outputs[0]);\ntest('string - LF text LF', assertStrip, identity, inputs[1], outputs[1]);\ntest('string - LF LF LF', assertStrip, identity, inputs[2], outputs[2]);\ntest('string - CR LF', assertStrip, identity, inputs[3], outputs[3]);\ntest('string - CR', assertStrip, identity, inputs[4], outputs[4]);\ntest('string - LF CR LF', assertStrip, identity, inputs[5], outputs[5]);\n\nconst textEncoder = new TextEncoder();\nconst toUint8Array = textEncoder.encode.bind(textEncoder);\n\ntest('Uint8Array - LF', assertStrip, toUint8Array, inputs[0], outputs[0]);\ntest('Uint8Array - LF text LF', assertStrip, toUint8Array, inputs[1], outputs[1]);\ntest('Uint8Array - LF LF LF', assertStrip, toUint8Array, inputs[2], outputs[2]);\ntest('Uint8Array - CR LF', assertStrip, toUint8Array, inputs[3], outputs[3]);\ntest('Uint8Array - CR', assertStrip, toUint8Array, inputs[4], outputs[4]);\ntest('Uint8Array - LF CR LF', assertStrip, toUint8Array, inputs[5], outputs[5]);\n",
+        "tokens": 586,
+        "dependencies": []
+      },
+      {
+        "id": "package.json",
+        "path": "strip-final-newline/package.json",
+        "text": "{\n\t\"name\": \"strip-final-newline\",\n\t\"version\": \"4.0.0\",\n\t\"description\": \"Strip the final newline character from a string or Uint8Array\",\n\t\"license\": \"MIT\",\n\t\"repository\": \"sindresorhus/strip-final-newline\",\n\t\"funding\": \"https://github.com/sponsors/sindresorhus\",\n\t\"author\": {\n\t\t\"name\": \"Sindre Sorhus\",\n\t\t\"email\": \"sindresorhus@gmail.com\",\n\t\t\"url\": \"https://sindresorhus.com\"\n\t},\n\t\"type\": \"module\",\n\t\"exports\": {\n\t\t\"types\": \"./index.d.ts\",\n\t\t\"default\": \"./index.js\"\n\t},\n\t\"sideEffects\": false,\n\t\"engines\": {\n\t\t\"node\": \">=18\"\n\t},\n\t\"scripts\": {\n\t\t\"test\": \"xo && ava && tsd\"\n\t},\n\t\"files\": [\n\t\t\"index.js\",\n\t\t\"index.d.ts\"\n\t],\n\t\"keywords\": [\n\t\t\"strip\",\n\t\t\"trim\",\n\t\t\"remove\",\n\t\t\"delete\",\n\t\t\"final\",\n\t\t\"last\",\n\t\t\"end\",\n\t\t\"file\",\n\t\t\"newline\",\n\t\t\"linebreak\",\n\t\t\"character\",\n\t\t\"string\",\n\t\t\"uint8array\"\n\t],\n\t\"devDependencies\": {\n\t\t\"ava\": \"^6.0.1\",\n\t\t\"tsd\": \"^0.31.0\",\n\t\t\"xo\": \"^0.58.0\"\n\t}\n}\n",
+        "tokens": 293,
+        "dependencies": []
+      },
+      {
+        "id": "license",
+        "path": "strip-final-newline/license",
+        "text": "MIT License\n\nCopyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n",
+        "tokens": 373,
+        "dependencies": []
+      }
+    ],
+    "budget": 1653,
+    "evidenceIds": [
+      "readme.md",
+      "test.js"
+    ],
+    "cases": [
+      {
+        "args": [
+          "foo\n\n"
+        ],
+        "expected": "foo\n"
+      },
+      {
+        "args": [
+          "foo\r\n"
+        ],
+        "expected": "foo"
+      },
+      {
+        "args": [
+          "foo\r"
+        ],
+        "expected": "foo\r"
+      },
+      {
+        "args": [
+          "foo "
+        ],
+        "expected": "foo "
+      }
+    ]
+  }
+]

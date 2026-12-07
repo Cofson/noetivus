@@ -1,0 +1,79 @@
+[
+  {
+    "id": "indent-string",
+    "question": "Implement solution(input,count,indent) for valid string inputs and nonnegative integer count. Indent non-whitespace lines only, preserving line endings. Use literal space or letter indent strings. Refer to indent-string/readme.md and indent-string/test.js.",
+    "repository": "https://github.com/sindresorhus/indent-string",
+    "commit": "4d37be9198352c1ff458e377d60a88797f0cd666",
+    "sourceIssue": "Documented behavior and upstream tests (not an issue)",
+    "task_type": "string-utility",
+    "context": [
+      {
+        "id": "readme.md",
+        "path": "indent-string/readme.md",
+        "text": "# indent-string\n\n> Indent each line in a string\n\n## Install\n\n```sh\nnpm install indent-string\n```\n\n## Usage\n\n```js\nimport indentString from 'indent-string';\n\nindentString('Unicorns\\nRainbows', 4);\n//=> '    Unicorns\\n    Rainbows'\n\nindentString('Unicorns\\nRainbows', 4, {indent: '♥'});\n//=> '♥♥♥♥Unicorns\\n♥♥♥♥Rainbows'\n```\n\n## API\n\n### indentString(string, count?, options?)\n\n#### string\n\nType: `string`\n\nThe string to indent.\n\n#### count\n\nType: `number`\\\nDefault: `1`\n\nHow many times you want `options.indent` repeated.\n\n#### options\n\nType: `object`\n\n##### indent\n\nType: `string`\\\nDefault: `' '`\n\nThe string to use for the indent.\n\n##### includeEmptyLines\n\nType: `boolean`\\\nDefault: `false`\n\nAlso indent empty lines.\n\n## Related\n\n- [indent-string-cli](https://github.com/sindresorhus/indent-string-cli) - CLI for this module\n- [strip-indent](https://github.com/sindresorhus/strip-indent) - Strip leading whitespace from every line in a string\n- [redent](https://github.com/sindresorhus/redent) - Strip redundant indentation and indent the string\n\n## License\n\nMIT © [Sindre Sorhus](https://sindresorhus.com)\n",
+        "tokens": 370,
+        "dependencies": []
+      },
+      {
+        "id": "test.js",
+        "path": "indent-string/test.js",
+        "text": "import {test} from 'node:test';\nimport assert from 'node:assert/strict';\nimport indentString from './index.js';\n\ntest('throw if the input is not a string', () => {\n\tassert.throws(() => {\n\t\tindentString(5);\n\t}, {name: 'TypeError', message: 'Expected `input` to be a `string`, got `number`'});\n\n\tassert.throws(() => {\n\t\tindentString(true);\n\t}, {name: 'TypeError', message: 'Expected `input` to be a `string`, got `boolean`'});\n\n\tassert.throws(() => {\n\t\tindentString(undefined);\n\t}, {name: 'TypeError', message: 'Expected `input` to be a `string`, got `undefined`'});\n\n\tassert.throws(() => {\n\t\tindentString(null);\n\t}, {name: 'TypeError', message: 'Expected `input` to be a `string`, got `object`'});\n\n\tassert.throws(() => {\n\t\tindentString({});\n\t}, {name: 'TypeError', message: 'Expected `input` to be a `string`, got `object`'});\n});\n\ntest('throw if count is not a number', () => {\n\tassert.throws(() => {\n\t\tindentString('foo', 'bar');\n\t}, {name: 'TypeError', message: 'Expected `count` to be a `number`, got `string`'});\n\n\tassert.throws(() => {\n\t\tindentString('foo', null);\n\t}, {name: 'TypeError', message: 'Expected `count` to be a `number`, got `object`'});\n\n\tassert.throws(() => {\n\t\tindentString('foo', {});\n\t}, {name: 'TypeError', message: 'Expected `count` to be a `number`, got `object`'});\n\n\tassert.throws(() => {\n\t\tindentString('foo', true);\n\t}, {name: 'TypeError', message: 'Expected `count` to be a `number`, got `boolean`'});\n});\n\ntest('throw if count is negative', () => {\n\tassert.throws(() => {\n\t\tindentString('foo', -1);\n\t}, {name: 'RangeError', message: 'Expected `count` to be at least 0, got `-1`'});\n\n\tassert.throws(() => {\n\t\tindentString('foo', -0.5);\n\t}, {name: 'RangeError', message: 'Expected `count` to be at least 0, got `-0.5`'});\n});\n\ntest('throw if indent is not a string', () => {\n\tassert.throws(() => {\n\t\tindentString('foo', 1, {indent: 1});\n\t}, {name: 'TypeError', message: 'Expected `options.indent` to be a `string`, got `number`'});\n\n\tassert.throws(() => {\n\t\tindentString('foo', 1, {indent: null});\n\t}, {name: 'TypeError', message: 'Expected `options.indent` to be a `string`, got `object`'});\n\n\tassert.throws(() => {\n\t\tindentString('foo', 1, {indent: true});\n\t}, {name: 'TypeError', message: 'Expected `options.indent` to be a `string`, got `boolean`'});\n});\n\ntest('leaves an empty string alone', () => {\n\tassert.equal(indentString(''), '');\n\tassert.equal(indentString('', 4), '');\n\tassert.equal(indentString('', 4, {indent: '♥'}), '');\n});\n\ntest('leaves a whitespace-only line alone by default', () => {\n\tconst whitespace = ' '.repeat(3);\n\tassert.equal(indentString(whitespace), whitespace);\n\tassert.equal(indentString(whitespace, 2), whitespace);\n\tassert.equal(indentString(`foo\\n${whitespace}\\nbar`, 1), ` foo\\n${whitespace}\\n bar`);\n});\n\ntest('leaves a bare line separator alone', () => {\n\tassert.equal(indentString('\\n'), '\\n');\n\tassert.equal(indentString('\\n', 4), '\\n');\n\tassert.equal(indentString('foo\\n\\nbar', 1), ' foo\\n\\n bar');\n\tassert.equal(indentString('\\n\\n'), '\\n\\n');\n});\n\ntest('indents each line in a string', () => {\n\tassert.equal(indentString('foo\\nbar'), ' foo\\n bar');\n\tassert.equal(indentString('foo\\nbar', 1), ' foo\\n bar');\n\tassert.equal(indentString('foo\\r\\nbar', 1), ' foo\\r\\n bar');\n\tassert.equal(indentString('foo\\nbar', 4), '    foo\\n    bar');\n\tassert.equal(indentString('foo\\nbar', 2), '  foo\\n  bar');\n});\n\ntest('leaves the trailing newline unindented by default', () => {\n\tassert.equal(indentString('foo\\nbar\\n'), ' foo\\n bar\\n');\n\tassert.equal(indentString('foo\\nbar\\n', 1, {includeEmptyLines: false}), ' foo\\n bar\\n');\n\tassert.equal(indentString('foo\\nbar\\n', 1, {includeEmptyLines: null}), ' foo\\n bar\\n');\n});\n\ntest('indents empty lines when `includeEmptyLines` is true', () => {\n\tassert.equal(indentString('foo\\n\\nbar\\n ', 1, {includeEmptyLines: true}), ' foo\\n \\n bar\\n  ');\n\t// A bare separator is two empty lines: one before the \\n and one after it.\n\tassert.equal(indentString('\\n', 1, {includeEmptyLines: true}), ' \\n ');\n});\n\ntest('keeps CRLF intact when `includeEmptyLines` is true', () => {\n\tassert.equal(indentString('foo\\r\\nbar', 1, {includeEmptyLines: true}), ' foo\\r\\n bar');\n\tassert.equal(indentString('foo\\r\\n\\r\\nbar\\r\\n', 1, {includeEmptyLines: true}), ' foo\\r\\n \\r\\n bar\\r\\n ');\n\tassert.equal(indentString('\\r\\n', 1, {includeEmptyLines: true}), ' \\r\\n ');\n\t// A lone CR is still a line separator.\n\tassert.equal(indentString('foo\\rbar', 1, {includeEmptyLines: true}), ' foo\\r bar');\n});\n\ntest('keeps leading whitespace and adds to it', () => {\n\tassert.equal(indentString(' foo\\n bar\\n', 1), '  foo\\n  bar\\n');\n\tassert.equal(indentString('\\tfoo', 1), ' \\tfoo');\n});\n\ntest('repeats a custom indent `count` times', () => {\n\tassert.equal(indentString('foo\\nbar\\n', 1, {indent: '♥'}), '♥foo\\n♥bar\\n');\n\tassert.equal(indentString('foo\\nbar', 2, {indent: '♥'}), '♥♥foo\\n♥♥bar');\n\tassert.equal(indentString('foo\\nbar', 4, {indent: '♥'}), '♥♥♥♥foo\\n♥♥♥♥bar');\n\tassert.equal(indentString('foo\\nbar', 1, {indent: '\\t'}), '\\tfoo\\n\\tbar');\n\tassert.equal(indentString('foo\\nbar', 2, {indent: 'ab'}), 'ababfoo\\nababbar');\n\tassert.equal(indentString('foo\\nbar', 1, {indent: ''}), 'foo\\nbar');\n});\n\ntest('a `$` sequence in `options.indent` is a replacement pattern, not a literal', () => {\n\t// The indent is handed to `String#replace` as a replacement string, where `$&` expands\n\t// to the match (the empty string before each line) and `$$` collapses to one `$`.\n\tassert.equal(indentString('foo', 1, {indent: '$&'}), 'foo');\n\tassert.equal(indentString('foo', 1, {indent: '$$'}), '$foo');\n\tassert.equal(indentString('foo', 1, {indent: 'a$&b'}), 'abfoo');\n});\n\ntest('returns the input unchanged when count is 0', () => {\n\tassert.equal(indentString('foo\\nbar\\n', 0), 'foo\\nbar\\n');\n\tassert.equal(indentString('foo\\n\\nbar', 0, {indent: '>>'}), 'foo\\n\\nbar');\n\tassert.equal(indentString('foo\\n\\nbar', 0, {includeEmptyLines: true}), 'foo\\n\\nbar');\n});\n",
+        "tokens": 1971,
+        "dependencies": []
+      },
+      {
+        "id": "package.json",
+        "path": "indent-string/package.json",
+        "text": "{\n\t\"name\": \"indent-string\",\n\t\"version\": \"6.0.0\",\n\t\"description\": \"Indent each line in a string\",\n\t\"license\": \"MIT\",\n\t\"repository\": \"sindresorhus/indent-string\",\n\t\"funding\": \"https://github.com/sponsors/sindresorhus\",\n\t\"author\": \"Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)\",\n\t\"type\": \"module\",\n\t\"exports\": {\n\t\t\"types\": \"./index.d.ts\",\n\t\t\"default\": \"./index.js\"\n\t},\n\t\"sideEffects\": false,\n\t\"engines\": {\n\t\t\"node\": \">=22\"\n\t},\n\t\"scripts\": {\n\t\t\"test\": \"xo && node --test\"\n\t},\n\t\"files\": [\n\t\t\"index.js\",\n\t\t\"index.d.ts\"\n\t],\n\t\"keywords\": [\n\t\t\"indent\",\n\t\t\"string\",\n\t\t\"pad\",\n\t\t\"align\",\n\t\t\"line\",\n\t\t\"text\",\n\t\t\"each\",\n\t\t\"every\"\n\t],\n\t\"devDependencies\": {\n\t\t\"xo\": \"^5.0.1\"\n\t}\n}\n",
+        "tokens": 229,
+        "dependencies": []
+      },
+      {
+        "id": "license",
+        "path": "indent-string/license",
+        "text": "MIT License\n\nCopyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n",
+        "tokens": 373,
+        "dependencies": []
+      }
+    ],
+    "budget": 2943,
+    "evidenceIds": [
+      "readme.md",
+      "test.js"
+    ],
+    "cases": [
+      {
+        "args": [
+          "a\n\nb",
+          2,
+          " "
+        ],
+        "expected": "  a\n\n  b"
+      },
+      {
+        "args": [
+          "a\r\nb",
+          1,
+          "x"
+        ],
+        "expected": "xa\r\nxb"
+      },
+      {
+        "args": [
+          "a\n ",
+          2,
+          " "
+        ],
+        "expected": "  a\n "
+      },
+      {
+        "args": [
+          "a",
+          0,
+          "x"
+        ],
+        "expected": "a"
+      }
+    ]
+  }
+]
