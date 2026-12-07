@@ -1,0 +1,551 @@
+[
+  {
+    "id": "fee",
+    "question": "Calculate the total integer cents after applying the fee rule. Follow fee.js and its dependency.",
+    "context": [
+      {
+        "id": "entry",
+        "path": "fee.js",
+        "text": "// Implement the requested solution using the business rule in rules-fee.txt. Return standalone code; do not import files.",
+        "tokens": 41,
+        "dependencies": [
+          "rule"
+        ]
+      },
+      {
+        "id": "rule",
+        "path": "rules-fee.txt",
+        "text": "Fee is 7 cents per item plus 3 cents per order.",
+        "tokens": 16,
+        "dependencies": []
+      },
+      {
+        "id": "logging",
+        "path": "logging.js",
+        "text": "export function logging0(value){ return {category:\"logging\", index:0, value, enabled:true}; }\nexport function logging1(value){ return {category:\"logging\", index:1, value, enabled:false}; }\nexport function logging2(value){ return {category:\"logging\", index:2, value, enabled:true}; }\nexport function logging3(value){ return {category:\"logging\", index:3, value, enabled:false}; }\nexport function logging4(value){ return {category:\"logging\", index:4, value, enabled:true}; }\nexport function logging5(value){ return {category:\"logging\", index:5, value, enabled:false}; }\nexport function logging6(value){ return {category:\"logging\", index:6, value, enabled:true}; }\nexport function logging7(value){ return {category:\"logging\", index:7, value, enabled:false}; }\nexport function logging8(value){ return {category:\"logging\", index:8, value, enabled:true}; }\nexport function logging9(value){ return {category:\"logging\", index:9, value, enabled:false}; }\nexport function logging10(value){ return {category:\"logging\", index:10, value, enabled:true}; }\nexport function logging11(value){ return {category:\"logging\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "layout",
+        "path": "layout.js",
+        "text": "export function layout0(value){ return {category:\"layout\", index:0, value, enabled:true}; }\nexport function layout1(value){ return {category:\"layout\", index:1, value, enabled:false}; }\nexport function layout2(value){ return {category:\"layout\", index:2, value, enabled:true}; }\nexport function layout3(value){ return {category:\"layout\", index:3, value, enabled:false}; }\nexport function layout4(value){ return {category:\"layout\", index:4, value, enabled:true}; }\nexport function layout5(value){ return {category:\"layout\", index:5, value, enabled:false}; }\nexport function layout6(value){ return {category:\"layout\", index:6, value, enabled:true}; }\nexport function layout7(value){ return {category:\"layout\", index:7, value, enabled:false}; }\nexport function layout8(value){ return {category:\"layout\", index:8, value, enabled:true}; }\nexport function layout9(value){ return {category:\"layout\", index:9, value, enabled:false}; }\nexport function layout10(value){ return {category:\"layout\", index:10, value, enabled:true}; }\nexport function layout11(value){ return {category:\"layout\", index:11, value, enabled:false}; }",
+        "tokens": 371,
+        "dependencies": []
+      },
+      {
+        "id": "archive",
+        "path": "archive.js",
+        "text": "export function archive0(value){ return {category:\"archive\", index:0, value, enabled:true}; }\nexport function archive1(value){ return {category:\"archive\", index:1, value, enabled:false}; }\nexport function archive2(value){ return {category:\"archive\", index:2, value, enabled:true}; }\nexport function archive3(value){ return {category:\"archive\", index:3, value, enabled:false}; }\nexport function archive4(value){ return {category:\"archive\", index:4, value, enabled:true}; }\nexport function archive5(value){ return {category:\"archive\", index:5, value, enabled:false}; }\nexport function archive6(value){ return {category:\"archive\", index:6, value, enabled:true}; }\nexport function archive7(value){ return {category:\"archive\", index:7, value, enabled:false}; }\nexport function archive8(value){ return {category:\"archive\", index:8, value, enabled:true}; }\nexport function archive9(value){ return {category:\"archive\", index:9, value, enabled:false}; }\nexport function archive10(value){ return {category:\"archive\", index:10, value, enabled:true}; }\nexport function archive11(value){ return {category:\"archive\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "metrics",
+        "path": "metrics.js",
+        "text": "export function metrics0(value){ return {category:\"metrics\", index:0, value, enabled:true}; }\nexport function metrics1(value){ return {category:\"metrics\", index:1, value, enabled:false}; }\nexport function metrics2(value){ return {category:\"metrics\", index:2, value, enabled:true}; }\nexport function metrics3(value){ return {category:\"metrics\", index:3, value, enabled:false}; }\nexport function metrics4(value){ return {category:\"metrics\", index:4, value, enabled:true}; }\nexport function metrics5(value){ return {category:\"metrics\", index:5, value, enabled:false}; }\nexport function metrics6(value){ return {category:\"metrics\", index:6, value, enabled:true}; }\nexport function metrics7(value){ return {category:\"metrics\", index:7, value, enabled:false}; }\nexport function metrics8(value){ return {category:\"metrics\", index:8, value, enabled:true}; }\nexport function metrics9(value){ return {category:\"metrics\", index:9, value, enabled:false}; }\nexport function metrics10(value){ return {category:\"metrics\", index:10, value, enabled:true}; }\nexport function metrics11(value){ return {category:\"metrics\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "theme",
+        "path": "theme.js",
+        "text": "export function theme0(value){ return {category:\"theme\", index:0, value, enabled:true}; }\nexport function theme1(value){ return {category:\"theme\", index:1, value, enabled:false}; }\nexport function theme2(value){ return {category:\"theme\", index:2, value, enabled:true}; }\nexport function theme3(value){ return {category:\"theme\", index:3, value, enabled:false}; }\nexport function theme4(value){ return {category:\"theme\", index:4, value, enabled:true}; }\nexport function theme5(value){ return {category:\"theme\", index:5, value, enabled:false}; }\nexport function theme6(value){ return {category:\"theme\", index:6, value, enabled:true}; }\nexport function theme7(value){ return {category:\"theme\", index:7, value, enabled:false}; }\nexport function theme8(value){ return {category:\"theme\", index:8, value, enabled:true}; }\nexport function theme9(value){ return {category:\"theme\", index:9, value, enabled:false}; }\nexport function theme10(value){ return {category:\"theme\", index:10, value, enabled:true}; }\nexport function theme11(value){ return {category:\"theme\", index:11, value, enabled:false}; }",
+        "tokens": 363,
+        "dependencies": []
+      },
+      {
+        "id": "routing",
+        "path": "routing.js",
+        "text": "export function routing0(value){ return {category:\"routing\", index:0, value, enabled:true}; }\nexport function routing1(value){ return {category:\"routing\", index:1, value, enabled:false}; }\nexport function routing2(value){ return {category:\"routing\", index:2, value, enabled:true}; }\nexport function routing3(value){ return {category:\"routing\", index:3, value, enabled:false}; }\nexport function routing4(value){ return {category:\"routing\", index:4, value, enabled:true}; }\nexport function routing5(value){ return {category:\"routing\", index:5, value, enabled:false}; }\nexport function routing6(value){ return {category:\"routing\", index:6, value, enabled:true}; }\nexport function routing7(value){ return {category:\"routing\", index:7, value, enabled:false}; }\nexport function routing8(value){ return {category:\"routing\", index:8, value, enabled:true}; }\nexport function routing9(value){ return {category:\"routing\", index:9, value, enabled:false}; }\nexport function routing10(value){ return {category:\"routing\", index:10, value, enabled:true}; }\nexport function routing11(value){ return {category:\"routing\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      }
+    ],
+    "budget": 2307,
+    "cases": [
+      {
+        "args": [
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          4
+        ],
+        "expected": 31
+      },
+      {
+        "args": [
+          10
+        ],
+        "expected": 73
+      }
+    ],
+    "evidenceIds": [
+      "entry",
+      "rule"
+    ]
+  },
+  {
+    "id": "discount",
+    "question": "Return the discounted integer price for a membership tier. Follow discount.js and its dependency.",
+    "context": [
+      {
+        "id": "entry",
+        "path": "discount.js",
+        "text": "// Implement the requested solution using the business rule in rules-discount.txt. Return standalone code; do not import files.",
+        "tokens": 43,
+        "dependencies": [
+          "rule"
+        ]
+      },
+      {
+        "id": "rule",
+        "path": "rules-discount.txt",
+        "text": "Tier gold subtracts 25 cents, silver subtracts 10 cents, other tiers subtract zero. Floor at zero.",
+        "tokens": 33,
+        "dependencies": []
+      },
+      {
+        "id": "logging",
+        "path": "logging.js",
+        "text": "export function logging0(value){ return {category:\"logging\", index:0, value, enabled:true}; }\nexport function logging1(value){ return {category:\"logging\", index:1, value, enabled:false}; }\nexport function logging2(value){ return {category:\"logging\", index:2, value, enabled:true}; }\nexport function logging3(value){ return {category:\"logging\", index:3, value, enabled:false}; }\nexport function logging4(value){ return {category:\"logging\", index:4, value, enabled:true}; }\nexport function logging5(value){ return {category:\"logging\", index:5, value, enabled:false}; }\nexport function logging6(value){ return {category:\"logging\", index:6, value, enabled:true}; }\nexport function logging7(value){ return {category:\"logging\", index:7, value, enabled:false}; }\nexport function logging8(value){ return {category:\"logging\", index:8, value, enabled:true}; }\nexport function logging9(value){ return {category:\"logging\", index:9, value, enabled:false}; }\nexport function logging10(value){ return {category:\"logging\", index:10, value, enabled:true}; }\nexport function logging11(value){ return {category:\"logging\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "layout",
+        "path": "layout.js",
+        "text": "export function layout0(value){ return {category:\"layout\", index:0, value, enabled:true}; }\nexport function layout1(value){ return {category:\"layout\", index:1, value, enabled:false}; }\nexport function layout2(value){ return {category:\"layout\", index:2, value, enabled:true}; }\nexport function layout3(value){ return {category:\"layout\", index:3, value, enabled:false}; }\nexport function layout4(value){ return {category:\"layout\", index:4, value, enabled:true}; }\nexport function layout5(value){ return {category:\"layout\", index:5, value, enabled:false}; }\nexport function layout6(value){ return {category:\"layout\", index:6, value, enabled:true}; }\nexport function layout7(value){ return {category:\"layout\", index:7, value, enabled:false}; }\nexport function layout8(value){ return {category:\"layout\", index:8, value, enabled:true}; }\nexport function layout9(value){ return {category:\"layout\", index:9, value, enabled:false}; }\nexport function layout10(value){ return {category:\"layout\", index:10, value, enabled:true}; }\nexport function layout11(value){ return {category:\"layout\", index:11, value, enabled:false}; }",
+        "tokens": 371,
+        "dependencies": []
+      },
+      {
+        "id": "archive",
+        "path": "archive.js",
+        "text": "export function archive0(value){ return {category:\"archive\", index:0, value, enabled:true}; }\nexport function archive1(value){ return {category:\"archive\", index:1, value, enabled:false}; }\nexport function archive2(value){ return {category:\"archive\", index:2, value, enabled:true}; }\nexport function archive3(value){ return {category:\"archive\", index:3, value, enabled:false}; }\nexport function archive4(value){ return {category:\"archive\", index:4, value, enabled:true}; }\nexport function archive5(value){ return {category:\"archive\", index:5, value, enabled:false}; }\nexport function archive6(value){ return {category:\"archive\", index:6, value, enabled:true}; }\nexport function archive7(value){ return {category:\"archive\", index:7, value, enabled:false}; }\nexport function archive8(value){ return {category:\"archive\", index:8, value, enabled:true}; }\nexport function archive9(value){ return {category:\"archive\", index:9, value, enabled:false}; }\nexport function archive10(value){ return {category:\"archive\", index:10, value, enabled:true}; }\nexport function archive11(value){ return {category:\"archive\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "metrics",
+        "path": "metrics.js",
+        "text": "export function metrics0(value){ return {category:\"metrics\", index:0, value, enabled:true}; }\nexport function metrics1(value){ return {category:\"metrics\", index:1, value, enabled:false}; }\nexport function metrics2(value){ return {category:\"metrics\", index:2, value, enabled:true}; }\nexport function metrics3(value){ return {category:\"metrics\", index:3, value, enabled:false}; }\nexport function metrics4(value){ return {category:\"metrics\", index:4, value, enabled:true}; }\nexport function metrics5(value){ return {category:\"metrics\", index:5, value, enabled:false}; }\nexport function metrics6(value){ return {category:\"metrics\", index:6, value, enabled:true}; }\nexport function metrics7(value){ return {category:\"metrics\", index:7, value, enabled:false}; }\nexport function metrics8(value){ return {category:\"metrics\", index:8, value, enabled:true}; }\nexport function metrics9(value){ return {category:\"metrics\", index:9, value, enabled:false}; }\nexport function metrics10(value){ return {category:\"metrics\", index:10, value, enabled:true}; }\nexport function metrics11(value){ return {category:\"metrics\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "theme",
+        "path": "theme.js",
+        "text": "export function theme0(value){ return {category:\"theme\", index:0, value, enabled:true}; }\nexport function theme1(value){ return {category:\"theme\", index:1, value, enabled:false}; }\nexport function theme2(value){ return {category:\"theme\", index:2, value, enabled:true}; }\nexport function theme3(value){ return {category:\"theme\", index:3, value, enabled:false}; }\nexport function theme4(value){ return {category:\"theme\", index:4, value, enabled:true}; }\nexport function theme5(value){ return {category:\"theme\", index:5, value, enabled:false}; }\nexport function theme6(value){ return {category:\"theme\", index:6, value, enabled:true}; }\nexport function theme7(value){ return {category:\"theme\", index:7, value, enabled:false}; }\nexport function theme8(value){ return {category:\"theme\", index:8, value, enabled:true}; }\nexport function theme9(value){ return {category:\"theme\", index:9, value, enabled:false}; }\nexport function theme10(value){ return {category:\"theme\", index:10, value, enabled:true}; }\nexport function theme11(value){ return {category:\"theme\", index:11, value, enabled:false}; }",
+        "tokens": 363,
+        "dependencies": []
+      },
+      {
+        "id": "routing",
+        "path": "routing.js",
+        "text": "export function routing0(value){ return {category:\"routing\", index:0, value, enabled:true}; }\nexport function routing1(value){ return {category:\"routing\", index:1, value, enabled:false}; }\nexport function routing2(value){ return {category:\"routing\", index:2, value, enabled:true}; }\nexport function routing3(value){ return {category:\"routing\", index:3, value, enabled:false}; }\nexport function routing4(value){ return {category:\"routing\", index:4, value, enabled:true}; }\nexport function routing5(value){ return {category:\"routing\", index:5, value, enabled:false}; }\nexport function routing6(value){ return {category:\"routing\", index:6, value, enabled:true}; }\nexport function routing7(value){ return {category:\"routing\", index:7, value, enabled:false}; }\nexport function routing8(value){ return {category:\"routing\", index:8, value, enabled:true}; }\nexport function routing9(value){ return {category:\"routing\", index:9, value, enabled:false}; }\nexport function routing10(value){ return {category:\"routing\", index:10, value, enabled:true}; }\nexport function routing11(value){ return {category:\"routing\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      }
+    ],
+    "budget": 2326,
+    "cases": [
+      {
+        "args": [
+          100,
+          "gold"
+        ],
+        "expected": 75
+      },
+      {
+        "args": [
+          5,
+          "silver"
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          100,
+          "none"
+        ],
+        "expected": 100
+      }
+    ],
+    "evidenceIds": [
+      "entry",
+      "rule"
+    ]
+  },
+  {
+    "id": "status",
+    "question": "Map an integer score to a status. Follow status.js and its dependency.",
+    "context": [
+      {
+        "id": "entry",
+        "path": "status.js",
+        "text": "// Implement the requested solution using the business rule in rules-status.txt. Return standalone code; do not import files.",
+        "tokens": 42,
+        "dependencies": [
+          "rule"
+        ]
+      },
+      {
+        "id": "rule",
+        "path": "rules-status.txt",
+        "text": "Scores below 12 are low, scores 12 through 27 inclusive are medium, higher scores are high.",
+        "tokens": 31,
+        "dependencies": []
+      },
+      {
+        "id": "logging",
+        "path": "logging.js",
+        "text": "export function logging0(value){ return {category:\"logging\", index:0, value, enabled:true}; }\nexport function logging1(value){ return {category:\"logging\", index:1, value, enabled:false}; }\nexport function logging2(value){ return {category:\"logging\", index:2, value, enabled:true}; }\nexport function logging3(value){ return {category:\"logging\", index:3, value, enabled:false}; }\nexport function logging4(value){ return {category:\"logging\", index:4, value, enabled:true}; }\nexport function logging5(value){ return {category:\"logging\", index:5, value, enabled:false}; }\nexport function logging6(value){ return {category:\"logging\", index:6, value, enabled:true}; }\nexport function logging7(value){ return {category:\"logging\", index:7, value, enabled:false}; }\nexport function logging8(value){ return {category:\"logging\", index:8, value, enabled:true}; }\nexport function logging9(value){ return {category:\"logging\", index:9, value, enabled:false}; }\nexport function logging10(value){ return {category:\"logging\", index:10, value, enabled:true}; }\nexport function logging11(value){ return {category:\"logging\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "layout",
+        "path": "layout.js",
+        "text": "export function layout0(value){ return {category:\"layout\", index:0, value, enabled:true}; }\nexport function layout1(value){ return {category:\"layout\", index:1, value, enabled:false}; }\nexport function layout2(value){ return {category:\"layout\", index:2, value, enabled:true}; }\nexport function layout3(value){ return {category:\"layout\", index:3, value, enabled:false}; }\nexport function layout4(value){ return {category:\"layout\", index:4, value, enabled:true}; }\nexport function layout5(value){ return {category:\"layout\", index:5, value, enabled:false}; }\nexport function layout6(value){ return {category:\"layout\", index:6, value, enabled:true}; }\nexport function layout7(value){ return {category:\"layout\", index:7, value, enabled:false}; }\nexport function layout8(value){ return {category:\"layout\", index:8, value, enabled:true}; }\nexport function layout9(value){ return {category:\"layout\", index:9, value, enabled:false}; }\nexport function layout10(value){ return {category:\"layout\", index:10, value, enabled:true}; }\nexport function layout11(value){ return {category:\"layout\", index:11, value, enabled:false}; }",
+        "tokens": 371,
+        "dependencies": []
+      },
+      {
+        "id": "archive",
+        "path": "archive.js",
+        "text": "export function archive0(value){ return {category:\"archive\", index:0, value, enabled:true}; }\nexport function archive1(value){ return {category:\"archive\", index:1, value, enabled:false}; }\nexport function archive2(value){ return {category:\"archive\", index:2, value, enabled:true}; }\nexport function archive3(value){ return {category:\"archive\", index:3, value, enabled:false}; }\nexport function archive4(value){ return {category:\"archive\", index:4, value, enabled:true}; }\nexport function archive5(value){ return {category:\"archive\", index:5, value, enabled:false}; }\nexport function archive6(value){ return {category:\"archive\", index:6, value, enabled:true}; }\nexport function archive7(value){ return {category:\"archive\", index:7, value, enabled:false}; }\nexport function archive8(value){ return {category:\"archive\", index:8, value, enabled:true}; }\nexport function archive9(value){ return {category:\"archive\", index:9, value, enabled:false}; }\nexport function archive10(value){ return {category:\"archive\", index:10, value, enabled:true}; }\nexport function archive11(value){ return {category:\"archive\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "metrics",
+        "path": "metrics.js",
+        "text": "export function metrics0(value){ return {category:\"metrics\", index:0, value, enabled:true}; }\nexport function metrics1(value){ return {category:\"metrics\", index:1, value, enabled:false}; }\nexport function metrics2(value){ return {category:\"metrics\", index:2, value, enabled:true}; }\nexport function metrics3(value){ return {category:\"metrics\", index:3, value, enabled:false}; }\nexport function metrics4(value){ return {category:\"metrics\", index:4, value, enabled:true}; }\nexport function metrics5(value){ return {category:\"metrics\", index:5, value, enabled:false}; }\nexport function metrics6(value){ return {category:\"metrics\", index:6, value, enabled:true}; }\nexport function metrics7(value){ return {category:\"metrics\", index:7, value, enabled:false}; }\nexport function metrics8(value){ return {category:\"metrics\", index:8, value, enabled:true}; }\nexport function metrics9(value){ return {category:\"metrics\", index:9, value, enabled:false}; }\nexport function metrics10(value){ return {category:\"metrics\", index:10, value, enabled:true}; }\nexport function metrics11(value){ return {category:\"metrics\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "theme",
+        "path": "theme.js",
+        "text": "export function theme0(value){ return {category:\"theme\", index:0, value, enabled:true}; }\nexport function theme1(value){ return {category:\"theme\", index:1, value, enabled:false}; }\nexport function theme2(value){ return {category:\"theme\", index:2, value, enabled:true}; }\nexport function theme3(value){ return {category:\"theme\", index:3, value, enabled:false}; }\nexport function theme4(value){ return {category:\"theme\", index:4, value, enabled:true}; }\nexport function theme5(value){ return {category:\"theme\", index:5, value, enabled:false}; }\nexport function theme6(value){ return {category:\"theme\", index:6, value, enabled:true}; }\nexport function theme7(value){ return {category:\"theme\", index:7, value, enabled:false}; }\nexport function theme8(value){ return {category:\"theme\", index:8, value, enabled:true}; }\nexport function theme9(value){ return {category:\"theme\", index:9, value, enabled:false}; }\nexport function theme10(value){ return {category:\"theme\", index:10, value, enabled:true}; }\nexport function theme11(value){ return {category:\"theme\", index:11, value, enabled:false}; }",
+        "tokens": 363,
+        "dependencies": []
+      },
+      {
+        "id": "routing",
+        "path": "routing.js",
+        "text": "export function routing0(value){ return {category:\"routing\", index:0, value, enabled:true}; }\nexport function routing1(value){ return {category:\"routing\", index:1, value, enabled:false}; }\nexport function routing2(value){ return {category:\"routing\", index:2, value, enabled:true}; }\nexport function routing3(value){ return {category:\"routing\", index:3, value, enabled:false}; }\nexport function routing4(value){ return {category:\"routing\", index:4, value, enabled:true}; }\nexport function routing5(value){ return {category:\"routing\", index:5, value, enabled:false}; }\nexport function routing6(value){ return {category:\"routing\", index:6, value, enabled:true}; }\nexport function routing7(value){ return {category:\"routing\", index:7, value, enabled:false}; }\nexport function routing8(value){ return {category:\"routing\", index:8, value, enabled:true}; }\nexport function routing9(value){ return {category:\"routing\", index:9, value, enabled:false}; }\nexport function routing10(value){ return {category:\"routing\", index:10, value, enabled:true}; }\nexport function routing11(value){ return {category:\"routing\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      }
+    ],
+    "budget": 2323,
+    "cases": [
+      {
+        "args": [
+          11
+        ],
+        "expected": "low"
+      },
+      {
+        "args": [
+          12
+        ],
+        "expected": "medium"
+      },
+      {
+        "args": [
+          27
+        ],
+        "expected": "medium"
+      },
+      {
+        "args": [
+          28
+        ],
+        "expected": "high"
+      }
+    ],
+    "evidenceIds": [
+      "entry",
+      "rule"
+    ]
+  },
+  {
+    "id": "shipping",
+    "question": "Compute shipping cost for an order weight. Follow shipping.js and its dependency.",
+    "context": [
+      {
+        "id": "entry",
+        "path": "shipping.js",
+        "text": "// Implement the requested solution using the business rule in rules-shipping.txt. Return standalone code; do not import files.",
+        "tokens": 43,
+        "dependencies": [
+          "rule"
+        ]
+      },
+      {
+        "id": "rule",
+        "path": "rules-shipping.txt",
+        "text": "Weight up to 4 costs 9 cents; each additional unit adds 6 cents.",
+        "tokens": 22,
+        "dependencies": []
+      },
+      {
+        "id": "logging",
+        "path": "logging.js",
+        "text": "export function logging0(value){ return {category:\"logging\", index:0, value, enabled:true}; }\nexport function logging1(value){ return {category:\"logging\", index:1, value, enabled:false}; }\nexport function logging2(value){ return {category:\"logging\", index:2, value, enabled:true}; }\nexport function logging3(value){ return {category:\"logging\", index:3, value, enabled:false}; }\nexport function logging4(value){ return {category:\"logging\", index:4, value, enabled:true}; }\nexport function logging5(value){ return {category:\"logging\", index:5, value, enabled:false}; }\nexport function logging6(value){ return {category:\"logging\", index:6, value, enabled:true}; }\nexport function logging7(value){ return {category:\"logging\", index:7, value, enabled:false}; }\nexport function logging8(value){ return {category:\"logging\", index:8, value, enabled:true}; }\nexport function logging9(value){ return {category:\"logging\", index:9, value, enabled:false}; }\nexport function logging10(value){ return {category:\"logging\", index:10, value, enabled:true}; }\nexport function logging11(value){ return {category:\"logging\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "layout",
+        "path": "layout.js",
+        "text": "export function layout0(value){ return {category:\"layout\", index:0, value, enabled:true}; }\nexport function layout1(value){ return {category:\"layout\", index:1, value, enabled:false}; }\nexport function layout2(value){ return {category:\"layout\", index:2, value, enabled:true}; }\nexport function layout3(value){ return {category:\"layout\", index:3, value, enabled:false}; }\nexport function layout4(value){ return {category:\"layout\", index:4, value, enabled:true}; }\nexport function layout5(value){ return {category:\"layout\", index:5, value, enabled:false}; }\nexport function layout6(value){ return {category:\"layout\", index:6, value, enabled:true}; }\nexport function layout7(value){ return {category:\"layout\", index:7, value, enabled:false}; }\nexport function layout8(value){ return {category:\"layout\", index:8, value, enabled:true}; }\nexport function layout9(value){ return {category:\"layout\", index:9, value, enabled:false}; }\nexport function layout10(value){ return {category:\"layout\", index:10, value, enabled:true}; }\nexport function layout11(value){ return {category:\"layout\", index:11, value, enabled:false}; }",
+        "tokens": 371,
+        "dependencies": []
+      },
+      {
+        "id": "archive",
+        "path": "archive.js",
+        "text": "export function archive0(value){ return {category:\"archive\", index:0, value, enabled:true}; }\nexport function archive1(value){ return {category:\"archive\", index:1, value, enabled:false}; }\nexport function archive2(value){ return {category:\"archive\", index:2, value, enabled:true}; }\nexport function archive3(value){ return {category:\"archive\", index:3, value, enabled:false}; }\nexport function archive4(value){ return {category:\"archive\", index:4, value, enabled:true}; }\nexport function archive5(value){ return {category:\"archive\", index:5, value, enabled:false}; }\nexport function archive6(value){ return {category:\"archive\", index:6, value, enabled:true}; }\nexport function archive7(value){ return {category:\"archive\", index:7, value, enabled:false}; }\nexport function archive8(value){ return {category:\"archive\", index:8, value, enabled:true}; }\nexport function archive9(value){ return {category:\"archive\", index:9, value, enabled:false}; }\nexport function archive10(value){ return {category:\"archive\", index:10, value, enabled:true}; }\nexport function archive11(value){ return {category:\"archive\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "metrics",
+        "path": "metrics.js",
+        "text": "export function metrics0(value){ return {category:\"metrics\", index:0, value, enabled:true}; }\nexport function metrics1(value){ return {category:\"metrics\", index:1, value, enabled:false}; }\nexport function metrics2(value){ return {category:\"metrics\", index:2, value, enabled:true}; }\nexport function metrics3(value){ return {category:\"metrics\", index:3, value, enabled:false}; }\nexport function metrics4(value){ return {category:\"metrics\", index:4, value, enabled:true}; }\nexport function metrics5(value){ return {category:\"metrics\", index:5, value, enabled:false}; }\nexport function metrics6(value){ return {category:\"metrics\", index:6, value, enabled:true}; }\nexport function metrics7(value){ return {category:\"metrics\", index:7, value, enabled:false}; }\nexport function metrics8(value){ return {category:\"metrics\", index:8, value, enabled:true}; }\nexport function metrics9(value){ return {category:\"metrics\", index:9, value, enabled:false}; }\nexport function metrics10(value){ return {category:\"metrics\", index:10, value, enabled:true}; }\nexport function metrics11(value){ return {category:\"metrics\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "theme",
+        "path": "theme.js",
+        "text": "export function theme0(value){ return {category:\"theme\", index:0, value, enabled:true}; }\nexport function theme1(value){ return {category:\"theme\", index:1, value, enabled:false}; }\nexport function theme2(value){ return {category:\"theme\", index:2, value, enabled:true}; }\nexport function theme3(value){ return {category:\"theme\", index:3, value, enabled:false}; }\nexport function theme4(value){ return {category:\"theme\", index:4, value, enabled:true}; }\nexport function theme5(value){ return {category:\"theme\", index:5, value, enabled:false}; }\nexport function theme6(value){ return {category:\"theme\", index:6, value, enabled:true}; }\nexport function theme7(value){ return {category:\"theme\", index:7, value, enabled:false}; }\nexport function theme8(value){ return {category:\"theme\", index:8, value, enabled:true}; }\nexport function theme9(value){ return {category:\"theme\", index:9, value, enabled:false}; }\nexport function theme10(value){ return {category:\"theme\", index:10, value, enabled:true}; }\nexport function theme11(value){ return {category:\"theme\", index:11, value, enabled:false}; }",
+        "tokens": 363,
+        "dependencies": []
+      },
+      {
+        "id": "routing",
+        "path": "routing.js",
+        "text": "export function routing0(value){ return {category:\"routing\", index:0, value, enabled:true}; }\nexport function routing1(value){ return {category:\"routing\", index:1, value, enabled:false}; }\nexport function routing2(value){ return {category:\"routing\", index:2, value, enabled:true}; }\nexport function routing3(value){ return {category:\"routing\", index:3, value, enabled:false}; }\nexport function routing4(value){ return {category:\"routing\", index:4, value, enabled:true}; }\nexport function routing5(value){ return {category:\"routing\", index:5, value, enabled:false}; }\nexport function routing6(value){ return {category:\"routing\", index:6, value, enabled:true}; }\nexport function routing7(value){ return {category:\"routing\", index:7, value, enabled:false}; }\nexport function routing8(value){ return {category:\"routing\", index:8, value, enabled:true}; }\nexport function routing9(value){ return {category:\"routing\", index:9, value, enabled:false}; }\nexport function routing10(value){ return {category:\"routing\", index:10, value, enabled:true}; }\nexport function routing11(value){ return {category:\"routing\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      }
+    ],
+    "budget": 2315,
+    "cases": [
+      {
+        "args": [
+          0
+        ],
+        "expected": 9
+      },
+      {
+        "args": [
+          4
+        ],
+        "expected": 9
+      },
+      {
+        "args": [
+          7
+        ],
+        "expected": 27
+      }
+    ],
+    "evidenceIds": [
+      "entry",
+      "rule"
+    ]
+  },
+  {
+    "id": "quota",
+    "question": "Return remaining quota given usage and plan. Follow quota.js and its dependency.",
+    "context": [
+      {
+        "id": "entry",
+        "path": "quota.js",
+        "text": "// Implement the requested solution using the business rule in rules-quota.txt. Return standalone code; do not import files.",
+        "tokens": 42,
+        "dependencies": [
+          "rule"
+        ]
+      },
+      {
+        "id": "rule",
+        "path": "rules-quota.txt",
+        "text": "Basic quota is 17, premium quota is 43. Remaining quota cannot be negative.",
+        "tokens": 25,
+        "dependencies": []
+      },
+      {
+        "id": "logging",
+        "path": "logging.js",
+        "text": "export function logging0(value){ return {category:\"logging\", index:0, value, enabled:true}; }\nexport function logging1(value){ return {category:\"logging\", index:1, value, enabled:false}; }\nexport function logging2(value){ return {category:\"logging\", index:2, value, enabled:true}; }\nexport function logging3(value){ return {category:\"logging\", index:3, value, enabled:false}; }\nexport function logging4(value){ return {category:\"logging\", index:4, value, enabled:true}; }\nexport function logging5(value){ return {category:\"logging\", index:5, value, enabled:false}; }\nexport function logging6(value){ return {category:\"logging\", index:6, value, enabled:true}; }\nexport function logging7(value){ return {category:\"logging\", index:7, value, enabled:false}; }\nexport function logging8(value){ return {category:\"logging\", index:8, value, enabled:true}; }\nexport function logging9(value){ return {category:\"logging\", index:9, value, enabled:false}; }\nexport function logging10(value){ return {category:\"logging\", index:10, value, enabled:true}; }\nexport function logging11(value){ return {category:\"logging\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "layout",
+        "path": "layout.js",
+        "text": "export function layout0(value){ return {category:\"layout\", index:0, value, enabled:true}; }\nexport function layout1(value){ return {category:\"layout\", index:1, value, enabled:false}; }\nexport function layout2(value){ return {category:\"layout\", index:2, value, enabled:true}; }\nexport function layout3(value){ return {category:\"layout\", index:3, value, enabled:false}; }\nexport function layout4(value){ return {category:\"layout\", index:4, value, enabled:true}; }\nexport function layout5(value){ return {category:\"layout\", index:5, value, enabled:false}; }\nexport function layout6(value){ return {category:\"layout\", index:6, value, enabled:true}; }\nexport function layout7(value){ return {category:\"layout\", index:7, value, enabled:false}; }\nexport function layout8(value){ return {category:\"layout\", index:8, value, enabled:true}; }\nexport function layout9(value){ return {category:\"layout\", index:9, value, enabled:false}; }\nexport function layout10(value){ return {category:\"layout\", index:10, value, enabled:true}; }\nexport function layout11(value){ return {category:\"layout\", index:11, value, enabled:false}; }",
+        "tokens": 371,
+        "dependencies": []
+      },
+      {
+        "id": "archive",
+        "path": "archive.js",
+        "text": "export function archive0(value){ return {category:\"archive\", index:0, value, enabled:true}; }\nexport function archive1(value){ return {category:\"archive\", index:1, value, enabled:false}; }\nexport function archive2(value){ return {category:\"archive\", index:2, value, enabled:true}; }\nexport function archive3(value){ return {category:\"archive\", index:3, value, enabled:false}; }\nexport function archive4(value){ return {category:\"archive\", index:4, value, enabled:true}; }\nexport function archive5(value){ return {category:\"archive\", index:5, value, enabled:false}; }\nexport function archive6(value){ return {category:\"archive\", index:6, value, enabled:true}; }\nexport function archive7(value){ return {category:\"archive\", index:7, value, enabled:false}; }\nexport function archive8(value){ return {category:\"archive\", index:8, value, enabled:true}; }\nexport function archive9(value){ return {category:\"archive\", index:9, value, enabled:false}; }\nexport function archive10(value){ return {category:\"archive\", index:10, value, enabled:true}; }\nexport function archive11(value){ return {category:\"archive\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "metrics",
+        "path": "metrics.js",
+        "text": "export function metrics0(value){ return {category:\"metrics\", index:0, value, enabled:true}; }\nexport function metrics1(value){ return {category:\"metrics\", index:1, value, enabled:false}; }\nexport function metrics2(value){ return {category:\"metrics\", index:2, value, enabled:true}; }\nexport function metrics3(value){ return {category:\"metrics\", index:3, value, enabled:false}; }\nexport function metrics4(value){ return {category:\"metrics\", index:4, value, enabled:true}; }\nexport function metrics5(value){ return {category:\"metrics\", index:5, value, enabled:false}; }\nexport function metrics6(value){ return {category:\"metrics\", index:6, value, enabled:true}; }\nexport function metrics7(value){ return {category:\"metrics\", index:7, value, enabled:false}; }\nexport function metrics8(value){ return {category:\"metrics\", index:8, value, enabled:true}; }\nexport function metrics9(value){ return {category:\"metrics\", index:9, value, enabled:false}; }\nexport function metrics10(value){ return {category:\"metrics\", index:10, value, enabled:true}; }\nexport function metrics11(value){ return {category:\"metrics\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "theme",
+        "path": "theme.js",
+        "text": "export function theme0(value){ return {category:\"theme\", index:0, value, enabled:true}; }\nexport function theme1(value){ return {category:\"theme\", index:1, value, enabled:false}; }\nexport function theme2(value){ return {category:\"theme\", index:2, value, enabled:true}; }\nexport function theme3(value){ return {category:\"theme\", index:3, value, enabled:false}; }\nexport function theme4(value){ return {category:\"theme\", index:4, value, enabled:true}; }\nexport function theme5(value){ return {category:\"theme\", index:5, value, enabled:false}; }\nexport function theme6(value){ return {category:\"theme\", index:6, value, enabled:true}; }\nexport function theme7(value){ return {category:\"theme\", index:7, value, enabled:false}; }\nexport function theme8(value){ return {category:\"theme\", index:8, value, enabled:true}; }\nexport function theme9(value){ return {category:\"theme\", index:9, value, enabled:false}; }\nexport function theme10(value){ return {category:\"theme\", index:10, value, enabled:true}; }\nexport function theme11(value){ return {category:\"theme\", index:11, value, enabled:false}; }",
+        "tokens": 363,
+        "dependencies": []
+      },
+      {
+        "id": "routing",
+        "path": "routing.js",
+        "text": "export function routing0(value){ return {category:\"routing\", index:0, value, enabled:true}; }\nexport function routing1(value){ return {category:\"routing\", index:1, value, enabled:false}; }\nexport function routing2(value){ return {category:\"routing\", index:2, value, enabled:true}; }\nexport function routing3(value){ return {category:\"routing\", index:3, value, enabled:false}; }\nexport function routing4(value){ return {category:\"routing\", index:4, value, enabled:true}; }\nexport function routing5(value){ return {category:\"routing\", index:5, value, enabled:false}; }\nexport function routing6(value){ return {category:\"routing\", index:6, value, enabled:true}; }\nexport function routing7(value){ return {category:\"routing\", index:7, value, enabled:false}; }\nexport function routing8(value){ return {category:\"routing\", index:8, value, enabled:true}; }\nexport function routing9(value){ return {category:\"routing\", index:9, value, enabled:false}; }\nexport function routing10(value){ return {category:\"routing\", index:10, value, enabled:true}; }\nexport function routing11(value){ return {category:\"routing\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      }
+    ],
+    "budget": 2317,
+    "cases": [
+      {
+        "args": [
+          5,
+          "basic"
+        ],
+        "expected": 12
+      },
+      {
+        "args": [
+          50,
+          "premium"
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          10,
+          "premium"
+        ],
+        "expected": 33
+      }
+    ],
+    "evidenceIds": [
+      "entry",
+      "rule"
+    ]
+  },
+  {
+    "id": "label",
+    "question": "Return a label for a code and boolean flag. Follow label.js and its dependency.",
+    "context": [
+      {
+        "id": "entry",
+        "path": "label.js",
+        "text": "// Implement the requested solution using the business rule in rules-label.txt. Return standalone code; do not import files.",
+        "tokens": 42,
+        "dependencies": [
+          "rule"
+        ]
+      },
+      {
+        "id": "rule",
+        "path": "rules-label.txt",
+        "text": "Code 2 maps to amber, code 8 maps to violet, other codes map to gray. If flag is true append '-active'.",
+        "tokens": 35,
+        "dependencies": []
+      },
+      {
+        "id": "logging",
+        "path": "logging.js",
+        "text": "export function logging0(value){ return {category:\"logging\", index:0, value, enabled:true}; }\nexport function logging1(value){ return {category:\"logging\", index:1, value, enabled:false}; }\nexport function logging2(value){ return {category:\"logging\", index:2, value, enabled:true}; }\nexport function logging3(value){ return {category:\"logging\", index:3, value, enabled:false}; }\nexport function logging4(value){ return {category:\"logging\", index:4, value, enabled:true}; }\nexport function logging5(value){ return {category:\"logging\", index:5, value, enabled:false}; }\nexport function logging6(value){ return {category:\"logging\", index:6, value, enabled:true}; }\nexport function logging7(value){ return {category:\"logging\", index:7, value, enabled:false}; }\nexport function logging8(value){ return {category:\"logging\", index:8, value, enabled:true}; }\nexport function logging9(value){ return {category:\"logging\", index:9, value, enabled:false}; }\nexport function logging10(value){ return {category:\"logging\", index:10, value, enabled:true}; }\nexport function logging11(value){ return {category:\"logging\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "layout",
+        "path": "layout.js",
+        "text": "export function layout0(value){ return {category:\"layout\", index:0, value, enabled:true}; }\nexport function layout1(value){ return {category:\"layout\", index:1, value, enabled:false}; }\nexport function layout2(value){ return {category:\"layout\", index:2, value, enabled:true}; }\nexport function layout3(value){ return {category:\"layout\", index:3, value, enabled:false}; }\nexport function layout4(value){ return {category:\"layout\", index:4, value, enabled:true}; }\nexport function layout5(value){ return {category:\"layout\", index:5, value, enabled:false}; }\nexport function layout6(value){ return {category:\"layout\", index:6, value, enabled:true}; }\nexport function layout7(value){ return {category:\"layout\", index:7, value, enabled:false}; }\nexport function layout8(value){ return {category:\"layout\", index:8, value, enabled:true}; }\nexport function layout9(value){ return {category:\"layout\", index:9, value, enabled:false}; }\nexport function layout10(value){ return {category:\"layout\", index:10, value, enabled:true}; }\nexport function layout11(value){ return {category:\"layout\", index:11, value, enabled:false}; }",
+        "tokens": 371,
+        "dependencies": []
+      },
+      {
+        "id": "archive",
+        "path": "archive.js",
+        "text": "export function archive0(value){ return {category:\"archive\", index:0, value, enabled:true}; }\nexport function archive1(value){ return {category:\"archive\", index:1, value, enabled:false}; }\nexport function archive2(value){ return {category:\"archive\", index:2, value, enabled:true}; }\nexport function archive3(value){ return {category:\"archive\", index:3, value, enabled:false}; }\nexport function archive4(value){ return {category:\"archive\", index:4, value, enabled:true}; }\nexport function archive5(value){ return {category:\"archive\", index:5, value, enabled:false}; }\nexport function archive6(value){ return {category:\"archive\", index:6, value, enabled:true}; }\nexport function archive7(value){ return {category:\"archive\", index:7, value, enabled:false}; }\nexport function archive8(value){ return {category:\"archive\", index:8, value, enabled:true}; }\nexport function archive9(value){ return {category:\"archive\", index:9, value, enabled:false}; }\nexport function archive10(value){ return {category:\"archive\", index:10, value, enabled:true}; }\nexport function archive11(value){ return {category:\"archive\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "metrics",
+        "path": "metrics.js",
+        "text": "export function metrics0(value){ return {category:\"metrics\", index:0, value, enabled:true}; }\nexport function metrics1(value){ return {category:\"metrics\", index:1, value, enabled:false}; }\nexport function metrics2(value){ return {category:\"metrics\", index:2, value, enabled:true}; }\nexport function metrics3(value){ return {category:\"metrics\", index:3, value, enabled:false}; }\nexport function metrics4(value){ return {category:\"metrics\", index:4, value, enabled:true}; }\nexport function metrics5(value){ return {category:\"metrics\", index:5, value, enabled:false}; }\nexport function metrics6(value){ return {category:\"metrics\", index:6, value, enabled:true}; }\nexport function metrics7(value){ return {category:\"metrics\", index:7, value, enabled:false}; }\nexport function metrics8(value){ return {category:\"metrics\", index:8, value, enabled:true}; }\nexport function metrics9(value){ return {category:\"metrics\", index:9, value, enabled:false}; }\nexport function metrics10(value){ return {category:\"metrics\", index:10, value, enabled:true}; }\nexport function metrics11(value){ return {category:\"metrics\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      },
+      {
+        "id": "theme",
+        "path": "theme.js",
+        "text": "export function theme0(value){ return {category:\"theme\", index:0, value, enabled:true}; }\nexport function theme1(value){ return {category:\"theme\", index:1, value, enabled:false}; }\nexport function theme2(value){ return {category:\"theme\", index:2, value, enabled:true}; }\nexport function theme3(value){ return {category:\"theme\", index:3, value, enabled:false}; }\nexport function theme4(value){ return {category:\"theme\", index:4, value, enabled:true}; }\nexport function theme5(value){ return {category:\"theme\", index:5, value, enabled:false}; }\nexport function theme6(value){ return {category:\"theme\", index:6, value, enabled:true}; }\nexport function theme7(value){ return {category:\"theme\", index:7, value, enabled:false}; }\nexport function theme8(value){ return {category:\"theme\", index:8, value, enabled:true}; }\nexport function theme9(value){ return {category:\"theme\", index:9, value, enabled:false}; }\nexport function theme10(value){ return {category:\"theme\", index:10, value, enabled:true}; }\nexport function theme11(value){ return {category:\"theme\", index:11, value, enabled:false}; }",
+        "tokens": 363,
+        "dependencies": []
+      },
+      {
+        "id": "routing",
+        "path": "routing.js",
+        "text": "export function routing0(value){ return {category:\"routing\", index:0, value, enabled:true}; }\nexport function routing1(value){ return {category:\"routing\", index:1, value, enabled:false}; }\nexport function routing2(value){ return {category:\"routing\", index:2, value, enabled:true}; }\nexport function routing3(value){ return {category:\"routing\", index:3, value, enabled:false}; }\nexport function routing4(value){ return {category:\"routing\", index:4, value, enabled:true}; }\nexport function routing5(value){ return {category:\"routing\", index:5, value, enabled:false}; }\nexport function routing6(value){ return {category:\"routing\", index:6, value, enabled:true}; }\nexport function routing7(value){ return {category:\"routing\", index:7, value, enabled:false}; }\nexport function routing8(value){ return {category:\"routing\", index:8, value, enabled:true}; }\nexport function routing9(value){ return {category:\"routing\", index:9, value, enabled:false}; }\nexport function routing10(value){ return {category:\"routing\", index:10, value, enabled:true}; }\nexport function routing11(value){ return {category:\"routing\", index:11, value, enabled:false}; }",
+        "tokens": 379,
+        "dependencies": []
+      }
+    ],
+    "budget": 2327,
+    "cases": [
+      {
+        "args": [
+          2,
+          true
+        ],
+        "expected": "amber-active"
+      },
+      {
+        "args": [
+          8,
+          false
+        ],
+        "expected": "violet"
+      },
+      {
+        "args": [
+          0,
+          true
+        ],
+        "expected": "gray-active"
+      }
+    ],
+    "evidenceIds": [
+      "entry",
+      "rule"
+    ]
+  }
+]

@@ -14,5 +14,5 @@ export async function verifiedExecution(task,{execute=localExecution,verify=veri
  const input=run.response?.prompt_eval_count,output=run.response?.eval_count;
  if(![input,output].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid token counts');
  const verification=typeof source==='string'&&Buffer.byteLength(source)<=65536?await verify({source,cases:task.cases}):{verified:false};
- return {strategy:run.strategy,fallback:run.fallback,inputTokens:input,outputTokens:output,tokens:input+output,durationMs:performance.now()-start,verified:verification.verified===true,verification:{results:verification.results??[],reason:verification.reason??null}};
+ return {contextReduced:run.contextReduced===true,missingEvidence:(task.evidenceIds??[]).filter(id=>!(run.retainedIds??[]).includes(id)),strategy:run.strategy,fallback:run.fallback,inputTokens:input,outputTokens:output,tokens:input+output,durationMs:performance.now()-start,verified:verification.verified===true,verification:{results:verification.results??[],reason:verification.reason??null}};
 }

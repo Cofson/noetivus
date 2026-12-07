@@ -14,5 +14,5 @@ export async function localExecution({question,items,budget,model,baseUrl,store,
  const response=await generate({model,baseUrl,prompt:[question,...selected.items.map(i=>i.path+'\n'+i.text)].join('\n\n')});
  const after=(await discover({baseUrl})).find(m=>m.model===model);
  if(after?.version!==identity.version)throw Error('Model changed during execution');
- return {strategy:strategy??'baseline',fallback:selected.fallback,reason:selected.reason,response};
+ return {strategy:strategy??'baseline',fallback:selected.fallback,reason:selected.reason,response,retainedIds:selected.items.map(i=>i.id),contextReduced:JSON.stringify(items.map(i=>[i.id,i.text]))!==JSON.stringify(selected.items.map(i=>[i.id,i.text]))};
 }
