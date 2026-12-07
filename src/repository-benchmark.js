@@ -1,3 +1,4 @@
+import {validateAnswer} from './answer-validation.js';
 import {ollamaGenerate} from './providers.js';
 import {dependencyContext} from './dependency-context.js';
 import {chunkContext} from './chunks.js';
@@ -12,7 +13,7 @@ export async function repositoryBenchmark(tasks,{model,baseUrl,generate=ollamaGe
    const start=performance.now();
    const r=await generate({model,baseUrl,options,prompt:[t.question,...items.map(i=>i.path+'\n'+i.text)].join('\n\n')});
    if(![r.prompt_eval_count,r.eval_count].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid token counts');
-   return {response:typeof r.response==='string'?r.response:null,input:r.prompt_eval_count,output:r.eval_count,tokens:r.prompt_eval_count+r.eval_count,passed:typeof r.response==='string'&&r.response.trim()===t.expected,durationMs:performance.now()-start};
+   return {response:typeof r.response==='string'?r.response:null,input:r.prompt_eval_count,output:r.eval_count,tokens:r.prompt_eval_count+r.eval_count,passed:validateAnswer(r.response,t.expected,t.answerType??'exact'),durationMs:performance.now()-start};
   };
   let baseline,candidate;
   if(Boolean(pairs.length%2)!==reverseOrder){candidate=await run(selected.items);baseline=await run(t.context);}else{baseline=await run(t.context);candidate=await run(selected.items);}

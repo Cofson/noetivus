@@ -10,7 +10,7 @@ export function normalizeSource(value){
 export async function verifiedExecution(task,{execute=localExecution,verify=verifyCode,...options}={}){
  if(!Array.isArray(task.cases)||!task.cases.length)throw Error('Verification cases required');
  const start=performance.now();
- const run=await execute({...options,question:task.question+'\nReturn only JavaScript defining a synchronous function named solution. No markdown.',items:task.context,budget:task.budget});
+ const run=await execute({...options,question:task.question+'\nReturn only JavaScript defining a synchronous function named solution. No markdown. Do not include explanations, imports or exports. Match the requested parameter order and return type.',items:task.context,budget:task.budget});
  if(run.skipped)return run;
  const source=normalizeSource(run.response?.response);
  const input=run.response?.prompt_eval_count,output=run.response?.eval_count;
