@@ -1,3 +1,4 @@
+import {parse} from 'acorn';
 import {localExecution} from './local-execution.js';
 import {verifyCode} from './verify-code.js';
 export function normalizeSource(value){
@@ -13,6 +14,9 @@ export async function verifiedExecution(task,{execute=localExecution,verify=veri
  const source=normalizeSource(run.response?.response);
  const input=run.response?.prompt_eval_count,output=run.response?.eval_count;
  if(![input,output].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid token counts');
- const verification=typeof source==='string'&&Buffer.byteLength(source)<=65536?await verify({source,cases:task.cases}):{verified:false};
+ let diagnostic=null;
+ if(!source||Buffer.byteLength(source)>65536)diagnostic='invalid-source';
+ else try{parse(source,{ecmaVersion:'latest',sourceType:'script'});}catch{diagnostic='syntax-error';}
+ const verification=diagnostic?{verified:false,reason:diagnostic}:await verify({source,cases:task.cases});
  return {modelVersion:run.modelVersion,contextReduced:run.contextReduced===true,missingEvidence:(task.evidenceIds??[]).filter(id=>!(run.retainedIds??[]).includes(id)),strategy:run.strategy,fallback:run.fallback,inputTokens:input,outputTokens:output,tokens:input+output,durationMs:performance.now()-start,verified:verification.verified===true,verification:{results:verification.results??[],reason:verification.reason??null}};
 }
