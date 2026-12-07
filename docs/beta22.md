@@ -1,0 +1,3 @@
+# Local policy execution
+Opt-in local SQLite registry records validated diagnostic strategies by exact provider, model digest and local runner version. Evaluation writes only when NOETIVUS_POLICY_DB is supplied. run-local.js defaults to baseline; NOETIVUS_ENABLE_POLICY=1 opts in. A changed digest falls back to baseline until evaluated again. No automatic scheduling or external agent interception. Local trusted operator only; database is not an authorization boundary. Do not use diagnostic evidence as production approval.
+Remaining: AST parser, external agent hooks, automatic re-evaluation, generated-code isolation, independent real-world benchmark and security review.
