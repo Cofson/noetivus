@@ -13,7 +13,7 @@ const repair={
 export async function adaptiveRetry(task,{execute=verifiedExecution,maxAttempts=2,enabled=false,generationOptions={},retryTokenBudget=4096,...options}={}){
  if(!Number.isSafeInteger(maxAttempts)||maxAttempts<1||maxAttempts>4)throw Error('Invalid attempt limit');
  if(!Number.isSafeInteger(retryTokenBudget)||retryTokenBudget<0)throw Error('Invalid retry budget');
- const attempts=[];let version,stopReason='attempt-limit';
+ const attempts=[],skippedStages=[];let version,stopReason='attempt-limit';
  for(let i=0;i<maxAttempts;i++){
   const previous=attempts.at(-1),reason=previous&&failureCategory(previous);
   if(previous&&!reason){stopReason='unclassified-or-infrastructure';break;}
@@ -23,11 +23,12 @@ export async function adaptiveRetry(task,{execute=verifiedExecution,maxAttempts=
   const spent=attempts.slice(1).reduce((s,a)=>s+a.tokens,0);
   const estimate=(stage==='full'||stage==='expand'||!enabled)?Math.ceil((question.length+(task.context??[]).reduce((s,x)=>s+x.text.length+x.path.length,0))/3)+640:(previous?.inputTokens??0)+640;
   if(i&&spent+estimate>retryTokenBudget){stopReason='retry-budget-estimate';break;}
-  const run=await execute({...task,question},{...options,enabled:enabled&&stage!=='full',recoveryStage:stage,expectedVersion:version,generationOptions:{...generationOptions,temperature:0,seed:42+i,...(i?{num_predict:512}:{})}});
+  const run=await execute({...task,question},{...options,enabled:enabled&&stage!=='full',recoveryStage:stage,expectedVersion:version,previousPromptHashes:attempts.map(a=>a.promptHash).filter(Boolean),generationOptions:{...generationOptions,temperature:0,seed:42+i,...(i?{num_predict:512}:{})}});
   if(version&&run.modelVersion!==version)throw Error('Model changed between attempts');
+  if(run.skipped){skippedStages.push(stage);continue;}
   version=run.modelVersion;attempts.push({...run,recoveryStage:stage,failureCategory:run.verified?null:failureCategory(run)});
   if(run.verified){stopReason='verified';break;}
  }
  const last=attempts.at(-1),sum=k=>attempts.reduce((s,a)=>s+a[k],0);
- return {...last,inputTokens:sum('inputTokens'),outputTokens:sum('outputTokens'),tokens:sum('tokens'),durationMs:sum('durationMs'),missingEvidence:[...new Set(attempts.flatMap(a=>a.missingEvidence??[]))],contextReduced:attempts.some(a=>a.contextReduced),strategy:attempts[0].strategy,fallback:attempts[0].fallback,fullContextRetry:enabled&&attempts.some(a=>a.recoveryStage==='full'),retryTokens:attempts.slice(1).reduce((s,a)=>s+a.tokens,0),stopReason,attempts};
+ return {...last,skippedStages,inputTokens:sum('inputTokens'),outputTokens:sum('outputTokens'),tokens:sum('tokens'),durationMs:sum('durationMs'),missingEvidence:[...new Set(attempts.flatMap(a=>a.missingEvidence??[]))],contextReduced:attempts.some(a=>a.contextReduced),strategy:attempts[0].strategy,fallback:attempts[0].fallback,fullContextRetry:enabled&&attempts.some(a=>a.recoveryStage==='full'),retryTokens:attempts.slice(1).reduce((s,a)=>s+a.tokens,0),stopReason,attempts};
 }
