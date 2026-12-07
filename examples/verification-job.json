@@ -1,0 +1,19 @@
+{
+  "source": "function solution(a,b){return a+b;}",
+  "cases": [
+    {
+      "args": [
+        2,
+        3
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        -2,
+        7
+      ],
+      "expected": 5
+    }
+  ]
+}
