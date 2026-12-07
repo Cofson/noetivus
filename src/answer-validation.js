@@ -1,8 +1,17 @@
 export function validateAnswer(response,expected,type='exact'){
- if(!['exact','identifier','json','algorithm-list'].includes(type))throw Error('Unknown answer type');
+ if(!['exact','identifier','json','algorithm-list','javascript-literal','yes-no'].includes(type))throw Error('Unknown answer type');
  if(typeof response!=='string'||typeof expected!=='string')return false;
  if(type==='exact')return response.trim()===expected;
  const unwrap=s=>{s=s.trim();const fence=s.match(/^\x60\x60\x60(?:json|text)?[ \t]*\r?\n([\s\S]*?)\r?\n\x60\x60\x60$/i);if(fence)return fence[1].trim();const inline=s.match(/^\x60([^\x60\r\n]+)\x60$/);return inline?inline[1].trim():s;};
+ if(type==='javascript-literal'){
+ const literal=s=>{const v=s.trim();const m=v.match(/^\x60\x60\x60(?:javascript|js)[ \t]*\r?\n([\s\S]*?)\r?\n\x60\x60\x60$/i);return m?m[1].trim():unwrap(v);};
+ const a=literal(response),e=literal(expected);
+ return /^(?:null|undefined|true|false)$/.test(e)&&a===e;
+ }
+ if(type==='yes-no'){
+ const normalize=s=>{const m=unwrap(s).match(/^(yes|no)\.?$/i);return m?m[1].toLowerCase():null;};
+ const a=normalize(response),e=normalize(expected);return e!==null&&a===e;
+ }
  const a=unwrap(response),e=unwrap(expected);
  if(type==='identifier')return a===e;
  if(type==='json'){try{return JSON.stringify(JSON.parse(a))===JSON.stringify(JSON.parse(e));}catch{return false;}}
