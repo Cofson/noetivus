@@ -20,6 +20,7 @@ export async function verifiedExecution(
     ...options,
     question:
       task.question +
+      (task.contract ? "\nPublic interface: " + task.contract : "") +
       "\nReturn only JavaScript defining a synchronous function named solution. No markdown. Do not include explanations, imports or exports. Match the requested parameter order and return type.",
     items: task.context,
     budget: task.budget,
