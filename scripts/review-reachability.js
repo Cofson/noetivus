@@ -8,7 +8,7 @@ const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
 const sources = files(resolve(root, "src"));
 const scripts = files(resolve(root, "scripts"));
 const tests = files(resolve(root, "test"));
-const known = new Set([...sources, ...scripts, ...tests]);
+const known = new Set([...sources, ...scripts, ...tests, ...files(resolve(root, "examples"))]);
 const graph = new Map();
 const unresolved = [];
 for (const file of known) {
