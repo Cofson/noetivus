@@ -45,3 +45,12 @@ savings, energy savings or production reliability claim is established.
 The original archive remains private; aggregate JSON is in
 [evidence/pilot-aggregates.json](evidence/pilot-aggregates.json).
 Representative 20–30 task validation and independent security review remain open.
+
+## Latest Qwen 32B rerun (before contract recovery)
+
+| Artifact | Baseline tokens | Candidate tokens | Baseline pass | Candidate pass | Regressions |
+|---|---:|---:|---:|---:|---:|
+| result-qwen32b.json | 29510 | 10464 | 8/12 | 10/12 | 0 |
+| result-upstream-qwen32b.json | 7700 | 6268 | 4/4 | 4/4 | 0 |
+
+Both reports were inspected in full. Discount consumes 2297 versus 1828 tokens per repeat; quota fails both arms. Context strict gate fails, upstream passes. These are reruns of existing tasks, not additional independent evidence. Contract recovery remains unvalidated.

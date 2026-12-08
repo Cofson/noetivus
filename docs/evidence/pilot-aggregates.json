@@ -123,5 +123,29 @@
       "regressions": 0,
       "qualityGate": true
     }
+  ],
+  "latestFunctional": [
+    {
+      "artifact": "result-qwen32b.json",
+      "baselineTokens": 29510,
+      "candidateTokens": 10464,
+      "baselinePassed": 8,
+      "candidatePassed": 10,
+      "pairs": 12,
+      "regressions": 0,
+      "qualityGate": false,
+      "relativeQualityGate": true
+    },
+    {
+      "artifact": "result-upstream-qwen32b.json",
+      "baselineTokens": 7700,
+      "candidateTokens": 6268,
+      "baselinePassed": 4,
+      "candidatePassed": 4,
+      "pairs": 4,
+      "regressions": 0,
+      "qualityGate": true,
+      "relativeQualityGate": true
+    }
   ]
 }
