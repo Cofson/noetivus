@@ -33,12 +33,29 @@ Send `noetivus-report.json` to the maintainer, plus two lines: roughly what
 kind of work these sessions were (feature work, debugging, refactoring, ...)
 and whether the numbers look plausible to you.
 
+## 4. Try one change, then compare (optional, most useful)
+
+The summary ends with recommendations, each with a concrete action, an upper
+bound on what it could save, and a caveat. Pick one, apply it for about a
+week of normal work, then run the report again for that week and compare:
+
+```sh
+node scripts/claude-report.js --days 7 --share after.json
+node scripts/claude-report.js --compare noetivus-report.json after.json
+```
+
+The comparison normalizes per session, message and tool call, shows which
+recommendations are no longer flagged, and warns when samples are small.
+Send both files and tell us whether the work got done as well as before.
+Lower cost only counts if it did.
+
 ## What the file contains, and what it does not
 
 Contains: token counts by type, estimated cost at API list prices, models used,
 tool names with call counts and output sizes, read and re-read counts,
-subagent share, the five most expensive sessions by date, and the signals the
-report raises.
+subagent share, prompt size percentiles, cache rebuild counts, the five most
+expensive sessions by date, and the recommendations and signals the report
+raises.
 
 Does not contain: prompts, responses, file paths, file contents, commands,
 project or folder names, or your session IDs. Sessions appear as 8-character
@@ -54,9 +71,10 @@ private. Open the file before sending it; it is plain JSON.
 - **Share of tokens vs share of cost**: cache reads are usually most of the
   tokens but a small part of the cost. Cache writes and output are usually
   what you pay for.
-- **Signals** point at where to look (for example frequent re-caching,
-  repeated reads of an unchanged file, one tool producing most output).
-  They are not proof that tokens were wasted.
+- **Recommendations** name a concrete action. Their savings figures are upper
+  bounds: they re-price the usage you already had and assume the change does
+  not affect quality or how many tokens the work needs. Only a before/after
+  comparison shows what actually happened.
 
 ## Known limitations
 

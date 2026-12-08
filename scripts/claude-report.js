@@ -9,6 +9,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { claudeReport, parseJsonl } from "../src/claude-report.js";
 import { CLAUDE_PRICES } from "../src/claude-pricing.js";
+import { compareReports } from "../src/claude-compare.js";
 
 const usage = `Usage: node scripts/claude-report.js [PATH ...] [options]
 
@@ -23,6 +24,8 @@ Options:
   --share FILE    Write the anonymized JSON report to FILE (safe to send)
   --json          Print the JSON report instead of the summary
   --prices FILE   Override built-in prices (same shape as src/claude-pricing.js)
+  --compare BEFORE.json AFTER.json
+                  Compare two --share files (before and after a change)
   --help`;
 
 const args = process.argv.slice(2);
@@ -42,10 +45,59 @@ for (let i = 0; i < args.length; i++) {
   else if (a === "--share") opt.share = next();
   else if (a === "--json") opt.json = true;
   else if (a === "--prices") opt.prices = next();
+  else if (a === "--compare") opt.compare = [next(), next()];
   else if (a.startsWith("--"))
     throw Error("Unknown option " + a + "\n\n" + usage);
   else opt.paths.push(a);
 }
+if (opt.compare) {
+  const load = (f) => JSON.parse(readFileSync(f, "utf8"));
+  const c = compareReports(load(opt.compare[0]), load(opt.compare[1]));
+  if (opt.json) {
+    console.log(JSON.stringify(c, null, 2));
+    process.exit(0);
+  }
+  const fmt = (v, metric) =>
+    v == null
+      ? "n/a"
+      : metric.includes("share")
+        ? (v * 100).toFixed(1) + "%"
+        : metric.includes("USD")
+          ? "$" + v.toFixed(4)
+          : v.toLocaleString("en-US", { maximumFractionDigits: 1 });
+  const lines = [
+    `Before: ${c.before.sessions} sessions, ${c.before.messages} messages, $${c.before.costUsd.toFixed(2)}${c.before.since ? " (since " + c.before.since + ")" : ""}`,
+    `After:  ${c.after.sessions} sessions, ${c.after.messages} messages, $${c.after.costUsd.toFixed(2)}${c.after.since ? " (since " + c.after.since + ")" : ""}`,
+    "",
+    "Metric".padEnd(42) +
+      "Before".padStart(12) +
+      "After".padStart(12) +
+      "Change".padStart(10),
+  ];
+  for (const r of c.rows)
+    lines.push(
+      r.metric.padEnd(42) +
+        fmt(r.before, r.metric).padStart(12) +
+        fmt(r.after, r.metric).padStart(12) +
+        (r.change == null
+          ? ""
+          : Math.round(r.change * 100) === 0
+            ? "0%"
+            : (r.change > 0 ? "+" : "") + Math.round(r.change * 100) + "%"
+        ).padStart(10),
+    );
+  lines.push("", c.verdict);
+  const rec = c.recommendations;
+  if (rec.resolved.length)
+    lines.push("No longer flagged: " + rec.resolved.join(", "));
+  if (rec.remaining.length)
+    lines.push("Still flagged: " + rec.remaining.join(", "));
+  if (rec.new.length) lines.push("Newly flagged: " + rec.new.join(", "));
+  lines.push("", ...c.warnings.map((w) => "Note: " + w));
+  console.log(lines.join("\n"));
+  process.exit(0);
+}
+
 if (!opt.all && !opt.since && !(Number.isFinite(opt.days) && opt.days > 0))
   throw Error("--days must be a positive number");
 const since = opt.all
@@ -167,10 +219,24 @@ for (const s of report.topSessions)
   out.push(
     `  ${s.id}  ${s.date ?? "          "}  ${num(s.messages).padStart(5)} msgs  ${num(s.toolCalls).padStart(5)} tools  ${usd(s.costUsd)}`,
   );
-if (report.signals.length) {
+if (report.recommendations.length) {
+  out.push(
+    "",
+    "Recommendations (estimates are upper bounds; verify with --compare):",
+  );
+  report.recommendations.forEach((r, i) => {
+    out.push("", `${i + 1}. ${r.title}`, `   Why: ${r.evidence}`);
+    for (const a of r.actions) out.push(`   - ${a}`);
+    out.push(`   Potential: ${r.estimateNote}`, `   Caveat: ${r.caveat}`);
+  });
+}
+const extra = report.signals.filter((s) =>
+  ["unpriced", "dominant-session"].includes(s.id),
+);
+if (!report.recommendations.length && report.signals.length) {
   out.push("", "Signals (where to look, not proof of waste):");
   for (const s of report.signals) out.push("  - " + s.text);
-}
+} else for (const s of extra) out.push("", "Note: " + s.text);
 if (t.apiErrors || t.unreadableLines)
   out.push(
     "",
