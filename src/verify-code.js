@@ -31,7 +31,8 @@ export async function verifyCode({
   const run = (args, input, timeout) =>
     new Promise((resolve) => {
       const p = spawn("docker", args, { stdio: ["pipe", "pipe", "ignore"] });
-      let output = "",
+      const chunks = [];
+      let bytes = 0,
         timedOut = false,
         overflow = false;
       const timer = setTimeout(() => {
@@ -39,20 +40,20 @@ export async function verifyCode({
         p.kill("SIGKILL");
       }, timeout);
       p.stdout.on("data", (b) => {
-        if (Buffer.byteLength(output) + b.length > 65536) {
+        if (overflow || bytes + b.length > 65536) {
           overflow = true;
           p.kill("SIGKILL");
-        } else output += b.toString();
+        } else { chunks.push(b); bytes += b.length; }
       });
       p.stdin.on("error", () => {});
       p.stdin.end(input);
       p.once("error", () => {
         clearTimeout(timer);
-        resolve({ exitCode: null, timedOut, overflow, output });
+        resolve({ exitCode: null, timedOut, overflow, output: Buffer.concat(chunks).toString("utf8") });
       });
       p.once("close", (exitCode) => {
         clearTimeout(timer);
-        resolve({ exitCode, timedOut, overflow, output });
+        resolve({ exitCode, timedOut, overflow, output: Buffer.concat(chunks).toString("utf8") });
       });
     });
   const results = [];
