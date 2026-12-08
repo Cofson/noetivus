@@ -43,17 +43,30 @@ export async function verifyCode({
         if (overflow || bytes + b.length > 65536) {
           overflow = true;
           p.kill("SIGKILL");
-        } else { chunks.push(b); bytes += b.length; }
+        } else {
+          chunks.push(b);
+          bytes += b.length;
+        }
       });
       p.stdin.on("error", () => {});
       p.stdin.end(input);
       p.once("error", () => {
         clearTimeout(timer);
-        resolve({ exitCode: null, timedOut, overflow, output: Buffer.concat(chunks).toString("utf8") });
+        resolve({
+          exitCode: null,
+          timedOut,
+          overflow,
+          output: Buffer.concat(chunks).toString("utf8"),
+        });
       });
       p.once("close", (exitCode) => {
         clearTimeout(timer);
-        resolve({ exitCode, timedOut, overflow, output: Buffer.concat(chunks).toString("utf8") });
+        resolve({
+          exitCode,
+          timedOut,
+          overflow,
+          output: Buffer.concat(chunks).toString("utf8"),
+        });
       });
     });
   const results = [];

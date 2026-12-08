@@ -10,9 +10,14 @@
     "start": "node src/server.js",
     "test": "node --test",
     "collect": "node scripts/collect.js",
-    "benchmark": "node scripts/benchmark-ollama.js"
+    "benchmark": "node scripts/benchmark-ollama.js",
+    "format": "prettier --write \"**/*.js\"",
+    "format:check": "prettier --check \"**/*.js\""
   },
   "dependencies": {
     "acorn": "8.15.0"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
   }
 }

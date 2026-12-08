@@ -1,0 +1,322 @@
+import { createHash } from "node:crypto";
+import {
+  CLAUDE_PRICES,
+  PRICING_AS_OF,
+  PRICING_SOURCE,
+  messageCost,
+} from "./claude-pricing.js";
+
+// Aggregate report over persisted Claude Code transcripts.
+// Output contains no paths, prompts, file contents, commands or project names:
+// sessions and MCP servers are identified by short hashes only.
+
+const WRITE_TOOLS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
+const BUCKETS = ["input", "cacheWrite", "cachedRead", "output"];
+const short = (v) =>
+  createHash("sha256").update(String(v)).digest("hex").slice(0, 8);
+
+// Tolerant JSONL parsing: a corrupt or truncated line is counted, not fatal.
+export function parseJsonl(text) {
+  const events = [];
+  let skipped = 0;
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const e = JSON.parse(line);
+      if (e && typeof e === "object") events.push(e);
+      else skipped++;
+    } catch {
+      skipped++;
+    }
+  }
+  return { events, skipped };
+}
+
+function toolLabel(name) {
+  if (typeof name !== "string" || !name) return "unknown";
+  // mcp__<server>__<tool>: server names can reveal internal systems.
+  const m = name.match(/^mcp__(.+?)__/);
+  return m ? "mcp:" + short(m[1]) : name;
+}
+
+function failed(e) {
+  return e.isApiErrorMessage === true || e.message?.model === "<synthetic>";
+}
+
+function zero() {
+  return Object.fromEntries(BUCKETS.map((k) => [k, 0]));
+}
+
+function shares(values) {
+  const total = Object.values(values).reduce((a, b) => a + b, 0);
+  return Object.fromEntries(
+    Object.entries(values).map(([k, v]) => [k, total ? v / total : 0]),
+  );
+}
+
+function usageTokens(u) {
+  const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+  return {
+    input: n(u.input_tokens),
+    cacheWrite: n(u.cache_creation_input_tokens),
+    cachedRead: n(u.cache_read_input_tokens),
+    output: n(u.output_tokens),
+  };
+}
+
+// files: [{ events }] in any order. Resumed sessions copy earlier messages into
+// new transcript files, so messages and tool calls are deduplicated globally.
+export function claudeReport(
+  files,
+  { since = null, prices = CLAUDE_PRICES } = {},
+) {
+  const sinceMs = since ? Date.parse(since) : null;
+  if (since && !Number.isFinite(sinceMs)) throw Error("Invalid since date");
+  const inWindow = (e) => {
+    if (sinceMs === null) return true;
+    const t = Date.parse(e.timestamp);
+    return Number.isFinite(t) && t >= sinceMs;
+  };
+
+  const messages = new Map(); // message id -> {model, usage, session, sidechain, time}
+  const toolUses = new Map(); // tool_use id -> {name, session, input, time, order}
+  const toolResults = new Map(); // tool_use id -> bytes
+  const reportedCost = new Map(); // session -> latest cost-state USD
+  const projects = new Set();
+  let apiErrors = 0,
+    order = 0;
+
+  for (const { events } of files) {
+    for (const e of events) {
+      const session = e.sessionId ?? e.session_id ?? null;
+      if (e.type === "cost-state" && session && Number.isFinite(e.totalCostUSD))
+        reportedCost.set(session, e.totalCostUSD);
+      if (!["assistant", "user"].includes(e.type) || !inWindow(e)) continue;
+      if (typeof e.cwd === "string") projects.add(short(e.cwd));
+      if (e.type === "assistant" && failed(e)) {
+        apiErrors++;
+        continue;
+      }
+      const content = Array.isArray(e.message?.content)
+        ? e.message.content
+        : [];
+      if (e.type === "assistant") {
+        const id = e.message?.id;
+        const usage = e.message?.usage;
+        if (typeof id === "string" && id && usage) {
+          const prev = messages.get(id);
+          // Keep the largest value per field: early lines may be partial.
+          const merged = prev
+            ? {
+                ...prev,
+                raw: Object.fromEntries(
+                  Object.entries({ ...prev.raw, ...usage }).map(([k, v]) => [
+                    k,
+                    Number.isSafeInteger(v) && Number.isSafeInteger(prev.raw[k])
+                      ? Math.max(v, prev.raw[k])
+                      : v,
+                  ]),
+                ),
+              }
+            : {
+                model: e.message.model ?? "unknown",
+                raw: usage,
+                session,
+                sidechain: e.isSidechain === true,
+                time: e.timestamp,
+              };
+          merged.tokens = usageTokens(merged.raw);
+          messages.set(id, merged);
+        }
+        for (const item of content) {
+          if (item?.type !== "tool_use" || typeof item.id !== "string")
+            continue;
+          if (!toolUses.has(item.id))
+            toolUses.set(item.id, {
+              name: item.name,
+              session,
+              input: item.input,
+              order: order++,
+            });
+        }
+      } else {
+        for (const item of content) {
+          if (
+            item?.type !== "tool_result" ||
+            typeof item.tool_use_id !== "string"
+          )
+            continue;
+          if (!toolResults.has(item.tool_use_id))
+            toolResults.set(
+              item.tool_use_id,
+              Buffer.byteLength(JSON.stringify(item.content ?? "")),
+            );
+        }
+      }
+    }
+  }
+
+  // Costs.
+  const tokens = zero();
+  const usd = zero();
+  const byModel = new Map();
+  const bySession = new Map();
+  const unpriced = new Set();
+  let unpricedMessages = 0,
+    subagentUsd = 0,
+    subagentMessages = 0;
+  for (const m of messages.values()) {
+    for (const k of BUCKETS) tokens[k] += m.tokens[k];
+    const cost = messageCost(m.model, m.raw, prices);
+    const model = cost?.key ?? m.model;
+    const row = byModel.get(model) ?? {
+      model,
+      messages: 0,
+      costUsd: 0,
+      priced: !!cost,
+    };
+    row.messages++;
+    const s = bySession.get(m.session) ?? {
+      id: short(m.session ?? "unknown"),
+      start: m.time,
+      messages: 0,
+      costUsd: 0,
+      toolCalls: 0,
+    };
+    s.messages++;
+    if (m.time && (!s.start || m.time < s.start)) s.start = m.time;
+    if (!cost) {
+      unpricedMessages++;
+      unpriced.add(m.model);
+    } else {
+      for (const k of BUCKETS) usd[k] += cost.usd[k];
+      row.costUsd += cost.total;
+      s.costUsd += cost.total;
+      if (m.sidechain) subagentUsd += cost.total;
+    }
+    if (m.sidechain) subagentMessages++;
+    byModel.set(model, row);
+    bySession.set(m.session, s);
+  }
+  const totalUsd = BUCKETS.reduce((a, k) => a + usd[k], 0);
+
+  // Tools and reads, in original order per session.
+  const tools = new Map();
+  const reads = { calls: 0, repeated: 0, afterEdit: 0 };
+  const state = new Map(); // session -> {seen: Map(pathHash -> Set(range)), changed: Set}
+  for (const [id, t] of [...toolUses].sort((a, b) => a[1].order - b[1].order)) {
+    const label = toolLabel(t.name);
+    const row = tools.get(label) ?? { name: label, calls: 0, outputBytes: 0 };
+    row.calls++;
+    row.outputBytes += toolResults.get(id) ?? 0;
+    tools.set(label, row);
+    const s = bySession.get(t.session);
+    if (s) s.toolCalls++;
+    const st = state.get(t.session) ?? { seen: new Map(), changed: new Set() };
+    state.set(t.session, st);
+    const path = t.input?.file_path ?? t.input?.notebook_path;
+    if (typeof path !== "string" || !path) continue;
+    const key = short(path);
+    if (t.name === "Read") {
+      reads.calls++;
+      const range = JSON.stringify([
+        t.input.offset ?? null,
+        t.input.limit ?? null,
+      ]);
+      const ranges = st.seen.get(key) ?? new Set();
+      if (st.changed.has(key)) {
+        reads.afterEdit++;
+        st.changed.delete(key);
+        ranges.clear();
+      } else if (ranges.has(range)) reads.repeated++;
+      ranges.add(range);
+      st.seen.set(key, ranges);
+    } else if (WRITE_TOOLS.has(t.name) && st.seen.has(key)) st.changed.add(key);
+  }
+  const toolRows = [...tools.values()].sort(
+    (a, b) => b.outputBytes - a.outputBytes,
+  );
+  const toolBytes = toolRows.reduce((a, t) => a + t.outputBytes, 0);
+  const sessions = [...bySession.values()].sort(
+    (a, b) => b.costUsd - a.costUsd,
+  );
+  const costShare = shares(usd);
+  const reported = [...reportedCost]
+    .filter(([s]) => bySession.has(s))
+    .reduce((a, [, v]) => a + v, 0);
+
+  // Signals: heuristics that point at where to look. Not proof of waste.
+  const signals = [];
+  const pct = (x) => Math.round(x * 100) + "%";
+  if (totalUsd > 0 && costShare.cacheWrite >= 0.25)
+    signals.push({
+      id: "cache-rebuild",
+      text: `Cache writes are ${pct(costShare.cacheWrite)} of cost. Context is being re-cached often: long pauses beyond the cache lifetime, /clear or compaction, model switches, or changes to CLAUDE.md, tools or MCP servers mid-session.`,
+    });
+  if (reads.calls >= 10 && reads.repeated / reads.calls >= 0.1)
+    signals.push({
+      id: "repeated-reads",
+      text: `${reads.repeated} of ${reads.calls} Read calls (${pct(reads.repeated / reads.calls)}) re-read the same file range with no edit in between.`,
+    });
+  if (
+    toolBytes > 0 &&
+    toolRows[0] &&
+    toolRows[0].outputBytes / toolBytes >= 0.4
+  )
+    signals.push({
+      id: "dominant-tool-output",
+      text: `${toolRows[0].name} produced ${pct(toolRows[0].outputBytes / toolBytes)} of tool output bytes. Large tool outputs stay in context and are re-sent on later turns.`,
+    });
+  if (totalUsd > 0 && subagentUsd / totalUsd >= 0.3)
+    signals.push({
+      id: "subagent-share",
+      text: `Subagents account for ${pct(subagentUsd / totalUsd)} of cost.`,
+    });
+  if (
+    sessions.length >= 3 &&
+    totalUsd > 0 &&
+    sessions[0].costUsd / totalUsd >= 0.3
+  )
+    signals.push({
+      id: "dominant-session",
+      text: `One session (${sessions[0].id}) is ${pct(sessions[0].costUsd / totalUsd)} of cost.`,
+    });
+  if (unpricedMessages)
+    signals.push({
+      id: "unpriced",
+      text: `${unpricedMessages} messages use models without built-in prices (${[...unpriced].join(", ")}); their cost is excluded.`,
+    });
+
+  return {
+    kind: "noetivus-claude-report",
+    version: 1,
+    pricing: { asOf: PRICING_AS_OF, source: PRICING_SOURCE },
+    window: { since: since ?? null },
+    totals: {
+      sessions: bySession.size,
+      projects: projects.size,
+      messages: messages.size,
+      apiErrors,
+      toolCalls: toolUses.size,
+      unpricedMessages,
+    },
+    tokens,
+    costUsd: { ...usd, total: totalUsd },
+    reportedCostUsd: reported || null,
+    tokenShare: shares(tokens),
+    costShare,
+    models: [...byModel.values()].sort((a, b) => b.costUsd - a.costUsd),
+    tools: toolRows,
+    reads,
+    subagents: { messages: subagentMessages, costUsd: subagentUsd },
+    topSessions: sessions.slice(0, 5).map((s) => ({
+      id: s.id,
+      date: typeof s.start === "string" ? s.start.slice(0, 10) : null,
+      messages: s.messages,
+      toolCalls: s.toolCalls,
+      costUsd: s.costUsd,
+    })),
+    signals,
+    note: "API list-price estimate. On Pro, Max, Team and Enterprise seat plans this is API-equivalent usage, not an amount billed.",
+  };
+}

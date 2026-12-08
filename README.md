@@ -2,36 +2,64 @@
 
 Intelligence, continuously refined.
 
-Measure AI engineering execution efficiency across models and agents. This private beta is for controlled evaluation, not a commercial or production-ready service.
+Noetivus measures how efficiently AI models and coding agents turn tokens into
+verified results, and tests whether deterministic context selection can reduce
+that cost without losing quality. This private beta is for controlled
+evaluation, not a commercial or production-ready service. Development is
+feature-frozen pending independent review.
+
+## Current evidence (summary)
+
+Full tables, caveats and aggregate JSON: [benchmark evidence](docs/benchmark-results.md).
+
+| Pilot (local Ollama, small and partly synthetic) | Token change | Quality |
+| --- | ---: | --- |
+| Comprehension holdout, 3 models, 10 tasks × 2 repeats each | −49.70% | 60/60 both arms |
+| Functional pilot, 3 models, pooled repeated runs | −53.29% | 28/48 → 36/48, **2 regressions** |
+| Shipping follow-up with recovery | **+22.98%** | 2/2 both arms |
+
+What this shows: context selection can remove tokens in controlled tasks with
+injected distractor files. What it does not show: savings on representative
+tasks, savings in paid multi-step agent loops (Claude Code, Codex), or cost
+savings once prompt caching is priced in. The recovery result shows that retry
+logic can erase the selection savings entirely.
 
 ## Quick start
 
-Node.js 22.13+; install the pinned Acorn dependency.
+Node.js 22.13+.
 
 ```sh
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm test
 node src/server.js provision acme
 npm start
 ```
 
-Open http://127.0.0.1:3000 and enter the generated organization key. Keep it private. Submit normalized summaries using POST /v1/runs (see example-run.json) or POST /v1/events. GET /v1/profiles, /v1/analytics and /v1/models require the organization bearer key. /ready checks local database readiness.
+Open http://127.0.0.1:3000 and enter the generated organization key. Keep it
+private. Submit normalized summaries with `POST /v1/runs` (see
+`example-run.json`) or `POST /v1/events`. `GET /v1/profiles`, `/v1/analytics`,
+`/v1/analytics/projects` and `/v1/models` require the organization bearer key.
+`/ready` checks database readiness.
 
-## Collect completed agent events
+## Main entrypoints
 
-Set NOETIVUS_KEY and NOETIVUS_META (JSON with unique batch id, project, task_type, success and provider-specific metadata). Pipe completed JSONL events into `npm run collect`. See docs/adapters.md. Verification is caller-attested; the server does not independently verify submitted outcomes. Do not submit confidential identifiers or raw prompts.
+| Purpose | Command |
+| --- | --- |
+| Claude Code token and cost report (testers start here, see [TESTERS.md](TESTERS.md)) | `node scripts/claude-report.js --days 30 --share report.json` |
+| Paired functional experiment | `NOETIVUS_ALLOW_DOCKER=1 node scripts/experiment.js DATASET MODEL file` |
+| Comprehension experiment | `node scripts/benchmark-repeat.js DATASET MODEL` |
+| Agent session observability | `node scripts/observe-session.js claude-code\|claude-transcript\|codex SESSION.jsonl RATES.json` |
+| Cache-aware cost of one terminal event | `node scripts/session-cost.js EVENT.json RATES.json` |
+| Sandbox smoke test | `node scripts/check-sandbox.js` |
+| Static module reachability | `node scripts/review-reachability.js` |
 
-## Model discovery and benchmarks
+Collect completed agent events by piping JSONL into `npm run collect` with
+`NOETIVUS_KEY` and `NOETIVUS_META` set (see [adapters](docs/adapters.md)).
+Verification is caller-attested: the server does not independently verify
+submitted outcomes. Never submit raw prompts or confidential identifiers.
 
-Set DISCOVERY_ORG to a provisioned organization and optionally OLLAMA_URL and DISCOVERY_INTERVAL_MS before starting the server. Discovery is disabled by default.
-
-With a reachable Ollama instance and an installed model:
-
-```sh
-npm run benchmark -- examples/benchmark-tasks.json YOUR_MODEL
-```
-
-The included arithmetic tasks are smoke tests, not software engineering benchmarks. Reports include actual tokens and exact-match outcomes; do not interpret token reduction alone as a quality-preserving improvement.
+Model discovery is opt-in: set `DISCOVERY_ORG` (and optionally `OLLAMA_URL`,
+`DISCOVERY_INTERVAL_MS`) before starting the server.
 
 ## Local container
 
@@ -41,20 +69,21 @@ docker compose run --rm noetivus node src/server.js provision acme
 docker compose up -d
 ```
 
-The service binds to loopback through Compose and stores SQLite in a named volume. Do not expose it publicly. Remote private pilots require TLS and access controls.
+Compose binds to loopback and stores SQLite in a named volume. Do not expose it
+publicly. Remote pilots require TLS and access controls.
 
-## Scope and limitations
+## Documentation
 
-One process, SQLite, simple dashboard, completed-event adapters, opt-in discovery and paired benchmark runner. Strategy evolution and PostgreSQL adapters remain experimental modules; automatic strategy deployment, SSO, public hosting and independent security validation are not included. No representative paid-agent savings have been established. Local pilot measurements are not yet published as reproducible evidence. See [beta architecture audit](docs/beta-audit.md).
+- [Review baseline](docs/REVIEW.md) and [reviewer handoff](docs/reviewer-handoff.md)
+- [Validation runbook](docs/validation-runbook.md) and [final validation gates](docs/final-validation-checklist.md)
+- [Architecture](docs/architecture.md), [functional runtime](docs/functional-runtime.md), [functional policy](docs/functional-policy.md)
+- [Private beta onboarding](docs/private-beta.md)
+- [LIMITATIONS.md](LIMITATIONS.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md)
+- [Historical development notes](docs/history/README.md): numbered beta and RC notes, kept as a record only
 
-## Review and functional experiment
+## Scope
 
-See [review baseline](docs/REVIEW.md). For a paired functional experiment without a preexisting policy, use `NOETIVUS_ALLOW_DOCKER=1 node scripts/experiment.js DATASET MODEL file`. For cache-aware terminal-event cost estimates, use `node scripts/session-cost.js EVENT_JSON RATES_JSON`.
-
-## Development validation
-
-See [current validation checklist](docs/beta27.md) and [consolidated beta validation](docs/beta20.md) for regression commands, holdout strategy evaluation and the optional restricted Docker smoke test. These are not production readiness evidence.
-
-## Contributor and reviewer handoff
-
-Development is feature-frozen pending independent review. See [CONTRIBUTING.md](CONTRIBUTING.md), [review handoff](docs/reviewer-handoff.md), [benchmark evidence](docs/benchmark-results.md), and [SECURITY.md](SECURITY.md). This is an experimental private beta, not a production release.
+One Node process, SQLite, a simple dashboard, completed-event adapters, opt-in
+discovery, a paired benchmark runner and offline session observability. Not
+included: automatic strategy deployment, agent-loop optimization, SSO, public
+hosting, independent security review.

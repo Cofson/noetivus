@@ -6,7 +6,18 @@
 - Reproducible paired functional experiment runner.
 - Cache-aware terminal-event cost estimates.
 - Commit npm lockfile and use npm ci in CI.
+- Remove seventeen test-only modules (former src/experimental) and their tests.
+- Move numbered beta, RC and release notes to docs/history/.
+- Rewrite README around current evidence, entrypoints and documentation map.
+- Session observability: Claude Code transcript mode, range- and edit-aware
+  repeated-read detection, per-bucket cost shares.
+- Prettier check in CI for JavaScript sources.
+- claude-report: one-command Claude Code report over local transcripts with
+  built-in per-model list prices (5m/1h cache writes, Haiku 5.5 long-prompt
+  tier, fast mode, US-only multiplier), global deduplication of resumed
+  sessions, tool output by tool, subagent share, signals and an anonymized
+  share file. TESTERS.md describes the tester flow.
 
 ## Historical development
 
-The current package version is 1.0.0-beta.48. Earlier beta and RC documents are historical development notes, not evidence of a stable release. See `docs/` and `docs/releases/` for the original records. No new release is declared by this consolidation.
+The current package version is 1.0.0-beta.48. Earlier beta and RC documents are historical development notes, not evidence of a stable release. See `docs/history/` for the original records. No new release is declared by this consolidation.

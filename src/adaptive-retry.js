@@ -56,7 +56,14 @@ export async function adaptiveRetry(
         task,
         category: reason,
       });
-    if (i === 1 && enabled && options.mismatchRecovery === "full" && reason === "output-mismatch" && maxAttempts >= 2 && !preferred)
+    if (
+      i === 1 &&
+      enabled &&
+      options.mismatchRecovery === "full" &&
+      reason === "output-mismatch" &&
+      maxAttempts >= 2 &&
+      !preferred
+    )
       preferred = "full";
     const stages =
       preferred === "full"

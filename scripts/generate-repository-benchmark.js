@@ -7,7 +7,7 @@ const paths = [
   "src/dependency-context.js",
   "src/strategy-evidence.js",
   "src/providers.js",
-  "src/benchmark.js",
+  "src/analytics.js",
   "src/repository-benchmark.js",
 ];
 const context = loadContext(process.cwd(), paths);
