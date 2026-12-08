@@ -1,0 +1,127 @@
+{
+  "source": "Operator-supplied archive of 42 historical JSON artifacts; selected aggregates transcribed from parsed reports, not a rerun.",
+  "functional": [
+    {
+      "artifact": "functional-context-qwen7b.json",
+      "baselineTokens": 36740,
+      "candidateTokens": 10556,
+      "baselinePassed": 4,
+      "candidatePassed": 8,
+      "pairs": 12,
+      "regressions": 2,
+      "missingEvidenceCount": 0,
+      "qualityGate": false,
+      "relativeQualityGate": false
+    },
+    {
+      "artifact": "functional-context-qwen32b.json",
+      "baselineTokens": 29510,
+      "candidateTokens": 10596,
+      "baselinePassed": 8,
+      "candidatePassed": 10,
+      "pairs": 12,
+      "regressions": 0,
+      "missingEvidenceCount": 0,
+      "qualityGate": false,
+      "relativeQualityGate": true
+    },
+    {
+      "artifact": "functional-context-gemma12b.json",
+      "baselineTokens": 32834,
+      "candidateTokens": 12192,
+      "baselinePassed": 8,
+      "candidatePassed": 10,
+      "pairs": 12,
+      "regressions": 0,
+      "missingEvidenceCount": 0,
+      "qualityGate": false,
+      "relativeQualityGate": true
+    },
+    {
+      "artifact": "functional-upstream-qwen7b.json",
+      "baselineTokens": 13478,
+      "candidateTokens": 10968,
+      "baselinePassed": 2,
+      "candidatePassed": 2,
+      "pairs": 4,
+      "regressions": 0,
+      "missingEvidenceCount": 0,
+      "qualityGate": false,
+      "relativeQualityGate": true
+    },
+    {
+      "artifact": "functional-upstream-qwen32b.json",
+      "baselineTokens": 7700,
+      "candidateTokens": 6268,
+      "baselinePassed": 4,
+      "candidatePassed": 4,
+      "pairs": 4,
+      "regressions": 0,
+      "missingEvidenceCount": 0,
+      "qualityGate": true,
+      "relativeQualityGate": true
+    },
+    {
+      "artifact": "functional-upstream-gemma12b.json",
+      "baselineTokens": 15614,
+      "candidateTokens": 12894,
+      "baselinePassed": 2,
+      "candidatePassed": 2,
+      "pairs": 4,
+      "regressions": 0,
+      "missingEvidenceCount": 0,
+      "qualityGate": false,
+      "relativeQualityGate": true
+    },
+    {
+      "artifact": "functional-shipping-v2.json",
+      "baselineTokens": 3594,
+      "candidateTokens": 4420,
+      "baselinePassed": 2,
+      "candidatePassed": 2,
+      "pairs": 2,
+      "regressions": 0,
+      "missingEvidenceCount": 0,
+      "qualityGate": true,
+      "relativeQualityGate": true
+    }
+  ],
+  "comprehension": [
+    {
+      "artifact": "onboarding-qwen2.5-coder-7b.json",
+      "baselineTokens": 26716,
+      "candidateTokens": 13472,
+      "medianBaselineMs": 143.1127295,
+      "medianCandidateMs": 131.992646,
+      "pairs": 20,
+      "baselinePassed": 20,
+      "candidatePassed": 20,
+      "regressions": 0,
+      "qualityGate": true
+    },
+    {
+      "artifact": "onboarding-qwen32b.json",
+      "baselineTokens": 26704,
+      "candidateTokens": 13460,
+      "medianBaselineMs": 3679.3675,
+      "medianCandidateMs": 930.4785,
+      "pairs": 20,
+      "baselinePassed": 20,
+      "candidatePassed": 20,
+      "regressions": 0,
+      "qualityGate": true
+    },
+    {
+      "artifact": "onboarding-gemma12b-v2.json",
+      "baselineTokens": 31618,
+      "candidateTokens": 15838,
+      "medianBaselineMs": 750.928875,
+      "medianCandidateMs": 359.270625,
+      "pairs": 20,
+      "baselinePassed": 20,
+      "candidatePassed": 20,
+      "regressions": 0,
+      "qualityGate": true
+    }
+  ]
+}
