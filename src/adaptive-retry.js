@@ -20,7 +20,7 @@ export async function adaptiveRetry(task,{execute=verifiedExecution,maxAttempts=
   if(i===1&&enabled&&recoveryRecommend)preferred=recoveryRecommend({model:options.model,version,mode:'candidate',task,category:reason});
   const stages=preferred==='full'?['initial','full']:preferred==='expand'?['initial','expand','full']:['initial','repair','expand','full'];
   let stage=stages[i];if(!stage)break;
-  if(enabled&&i===maxAttempts-1&&i>0)stage='full';
+  if(enabled&&i===maxAttempts-1&&i>=2)stage='full';
   const question=stage==='full'?task.question:i?task.question+'\n'+repair[reason]+(stage==='full'?'\nRe-evaluate the complete supplied context before implementing.':''):task.question;
   // Conservative estimate, not a provider-enforced total token cap.
   const spent=attempts.slice(1).reduce((s,a)=>s+a.tokens,0);
