@@ -45,6 +45,7 @@ private. Submit normalized summaries with `POST /v1/runs` (see
 
 | Purpose | Command |
 | --- | --- |
+| Claude Code token and cost report (testers start here, see [TESTERS.md](TESTERS.md)) | `node scripts/claude-report.js --days 30 --share report.json` |
 | Paired functional experiment | `NOETIVUS_ALLOW_DOCKER=1 node scripts/experiment.js DATASET MODEL file` |
 | Comprehension experiment | `node scripts/benchmark-repeat.js DATASET MODEL` |
 | Agent session observability | `node scripts/observe-session.js claude-code\|claude-transcript\|codex SESSION.jsonl RATES.json` |

@@ -12,6 +12,11 @@
 - Session observability: Claude Code transcript mode, range- and edit-aware
   repeated-read detection, per-bucket cost shares.
 - Prettier check in CI for JavaScript sources.
+- claude-report: one-command Claude Code report over local transcripts with
+  built-in per-model list prices (5m/1h cache writes, Haiku 5.5 long-prompt
+  tier, fast mode, US-only multiplier), global deduplication of resumed
+  sessions, tool output by tool, subagent share, signals and an anonymized
+  share file. TESTERS.md describes the tester flow.
 
 ## Historical development
 
