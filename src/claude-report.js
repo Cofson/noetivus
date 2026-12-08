@@ -5,6 +5,7 @@ import {
   PRICING_SOURCE,
   messageCost,
 } from "./claude-pricing.js";
+import { recommend } from "./claude-recommendations.js";
 
 // Aggregate report over persisted Claude Code transcripts.
 // Output contains no paths, prompts, file contents, commands or project names:
@@ -200,15 +201,108 @@ export function claudeReport(
   }
   const totalUsd = BUCKETS.reduce((a, k) => a + usd[k], 0);
 
+  // Analysis used by recommendations and comparisons.
+  const priced = [...messages.values()].map((m) => ({
+    ...m,
+    cost: messageCost(m.model, m.raw, prices),
+    prompt: m.tokens.input + m.tokens.cacheWrite + m.tokens.cachedRead,
+  }));
+  const percentile = (values, q) => {
+    if (!values.length) return null;
+    const v = [...values].sort((a, b) => a - b);
+    return v[Math.min(v.length - 1, Math.floor(q * v.length))];
+  };
+  const prompts = priced.map((m) => m.prompt);
+
+  // Cache rebuilds: most of a sizeable prompt written to cache again after the
+  // session's first request. After an idle gap longer than the cache lifetime
+  // the rebuild is caused by the pause; the avoidable part is the difference
+  // between the write price and the read price of the same tokens.
+  const rebuilds = { count: 0, afterIdle: 0, costUsd: 0, avoidableUsd: 0 };
+  const perSession = new Map();
+  for (const m of priced) {
+    if (!perSession.has(m.session)) perSession.set(m.session, []);
+    perSession.get(m.session).push(m);
+  }
+  for (const list of perSession.values()) {
+    list.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    for (let i = 1; i < list.length; i++) {
+      const m = list[i];
+      if (!m.cost || m.prompt < 20000 || m.tokens.cacheWrite < 0.5 * m.prompt)
+        continue;
+      rebuilds.count++;
+      rebuilds.costUsd += m.cost.usd.cacheWrite;
+      const gap = Date.parse(m.time) - Date.parse(list[i - 1].time);
+      const oneHour =
+        (m.raw.cache_creation?.ephemeral_1h_input_tokens ?? 0) > 0;
+      if (Number.isFinite(gap) && gap > (oneHour ? 3600e3 : 300e3)) {
+        rebuilds.afterIdle++;
+        const asRead = messageCost(
+          m.model,
+          {
+            cache_read_input_tokens: m.tokens.cacheWrite,
+            inference_geo: m.raw.inference_geo,
+          },
+          prices,
+        );
+        rebuilds.avoidableUsd += Math.max(
+          0,
+          m.cost.usd.cacheWrite - (asRead?.total ?? 0),
+        );
+      }
+    }
+  }
+
+  // What-if: the same token usage priced on a cheaper model. An upper bound on
+  // savings that assumes equal token usage and equal quality, neither of which
+  // is guaranteed.
+  const premium = (key) => /^claude-(opus|fable|mythos)-/.test(key ?? "");
+  const whatIf = (list, target) =>
+    list.reduce((a, m) => {
+      const alt = messageCost(target, m.raw, prices);
+      return a + (alt ? m.cost.total - alt.total : 0);
+    }, 0);
+  const premiumMain = priced.filter(
+    (m) => m.cost && premium(m.cost.key) && !m.sidechain,
+  );
+  const premiumSub = priced.filter(
+    (m) => m.cost && premium(m.cost.key) && m.sidechain,
+  );
+  const analysis = {
+    promptTokens: {
+      p50: percentile(prompts, 0.5),
+      p90: percentile(prompts, 0.9),
+      max: prompts.length ? Math.max(...prompts) : null,
+      over150k: prompts.filter((v) => v > 150000).length,
+    },
+    cacheRebuilds: rebuilds,
+    premiumModel: {
+      mainMessages: premiumMain.length,
+      mainCostUsd: premiumMain.reduce((a, m) => a + m.cost.total, 0),
+      mainSavingsIfSonnetUsd: whatIf(premiumMain, "claude-sonnet-5-5"),
+      subagentMessages: premiumSub.length,
+      subagentCostUsd: premiumSub.reduce((a, m) => a + m.cost.total, 0),
+      subagentSavingsIfSonnetUsd: whatIf(premiumSub, "claude-sonnet-5-5"),
+      subagentSavingsIfHaikuUsd: whatIf(premiumSub, "claude-haiku-5-5"),
+    },
+  };
+
   // Tools and reads, in original order per session.
   const tools = new Map();
   const reads = { calls: 0, repeated: 0, afterEdit: 0 };
   const state = new Map(); // session -> {seen: Map(pathHash -> Set(range)), changed: Set}
   for (const [id, t] of [...toolUses].sort((a, b) => a[1].order - b[1].order)) {
     const label = toolLabel(t.name);
-    const row = tools.get(label) ?? { name: label, calls: 0, outputBytes: 0 };
+    const row = tools.get(label) ?? {
+      name: label,
+      calls: 0,
+      outputBytes: 0,
+      maxOutputBytes: 0,
+    };
+    const bytes = toolResults.get(id) ?? 0;
     row.calls++;
-    row.outputBytes += toolResults.get(id) ?? 0;
+    row.outputBytes += bytes;
+    row.maxOutputBytes = Math.max(row.maxOutputBytes, bytes);
     tools.set(label, row);
     const s = bySession.get(t.session);
     if (s) s.toolCalls++;
@@ -287,9 +381,9 @@ export function claudeReport(
       text: `${unpricedMessages} messages use models without built-in prices (${[...unpriced].join(", ")}); their cost is excluded.`,
     });
 
-  return {
+  const report = {
     kind: "noetivus-claude-report",
-    version: 1,
+    version: 2,
     pricing: { asOf: PRICING_AS_OF, source: PRICING_SOURCE },
     window: { since: since ?? null },
     totals: {
@@ -309,6 +403,7 @@ export function claudeReport(
     tools: toolRows,
     reads,
     subagents: { messages: subagentMessages, costUsd: subagentUsd },
+    analysis,
     topSessions: sessions.slice(0, 5).map((s) => ({
       id: s.id,
       date: typeof s.start === "string" ? s.start.slice(0, 10) : null,
@@ -319,4 +414,6 @@ export function claudeReport(
     signals,
     note: "API list-price estimate. On Pro, Max, Team and Enterprise seat plans this is API-equivalent usage, not an amount billed.",
   };
+  report.recommendations = recommend(report);
+  return report;
 }

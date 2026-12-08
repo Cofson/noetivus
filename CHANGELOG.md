@@ -17,6 +17,12 @@
   tier, fast mode, US-only multiplier), global deduplication of resumed
   sessions, tool output by tool, subagent share, signals and an anonymized
   share file. TESTERS.md describes the tester flow.
+- claude-report recommendations: concrete actions with upper-bound savings
+  (subagent and main model re-pricing, idle cache rebuilds priced as write
+  minus read, cache churn, large contexts, tool output, re-reads).
+- claude-report --compare: before/after comparison normalized per session,
+  message and tool call, with resolved and new recommendations and sample
+  warnings.
 
 ## Historical development
 
