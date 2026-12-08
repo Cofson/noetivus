@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {functionalCycle} from '../src/functional-cycle.js';
+import {openFunctionalRegistry} from '../src/functional-registry.js';
+const tasks=s=>Array.from({length:20},(_,i)=>({id:s+i,question:s+i,context:[],budget:0,cases:[{args:[],expected:1}],repository:'https://github.com/example/'+s+i,commit:'a'.repeat(40),sourceIssue:'fixture',task_type:'utility'}));
+const training=tasks('a'),holdout=tasks('b');
+const models=[{provider:'ollama',model:'m',version:'v'}];
+const benchmark=async(ts,o)=>({repeats:1,pairs:ts.map(t=>({id:t.id,repeat:0,baseline:{strategy:'baseline',tokens:100,verified:true,missingEvidence:[],modelVersion:'v'},candidate:{strategy:'chunk',tokens:50,verified:true,missingEvidence:[],modelVersion:'v',contextReduced:true,fallback:false}}))});
+test('cycle persists evidence without activating and respects cooldown',async()=>{const registry=openFunctionalRegistry(':memory:');try{const options={models,training,holdout,registry,benchmark};const r=await functionalCycle(options);assert.equal(r.results[0].state,'eligible');assert.equal(registry.history().length,1);assert.equal((await functionalCycle(options)).results.length,0);assert.equal(registry.list()[0].state,'eligible');}finally{registry.close();}});
+test('undersized pilot fails before generation',async()=>{await assert.rejects(functionalCycle({models,training:training.slice(0,1),holdout,registry:{},benchmark:()=>{throw Error('unexpected');}}),/at least 20/);});

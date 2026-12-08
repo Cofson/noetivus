@@ -22,20 +22,23 @@ export function openFunctionalRegistry(path){
  const db=new DatabaseSync(path);
  db.exec('CREATE TABLE IF NOT EXISTS functional_registry (key TEXT NOT NULL, task_type TEXT NOT NULL, state TEXT NOT NULL, evidence TEXT NOT NULL, PRIMARY KEY(key,task_type))');
  const put=db.prepare('INSERT INTO functional_registry VALUES (?,?,?,?) ON CONFLICT(key,task_type) DO UPDATE SET state=excluded.state,evidence=excluded.evidence');
+ db.exec('CREATE TABLE IF NOT EXISTS functional_history (id INTEGER PRIMARY KEY, key TEXT NOT NULL, task_type TEXT NOT NULL, state TEXT NOT NULL, evidence TEXT NOT NULL, recorded_at INTEGER NOT NULL)');
+ const history=db.prepare('INSERT INTO functional_history (key,task_type,state,evidence,recorded_at) VALUES (?,?,?,?,?)');
+ const write=(key,type,state,evidence)=>{db.exec('BEGIN IMMEDIATE');try{put.run(key,type,state,evidence);history.run(key,type,state,evidence,Date.now());db.exec('COMMIT');}catch(e){db.exec('ROLLBACK');throw e;}};
  const read=db.prepare('SELECT state,evidence FROM functional_registry WHERE key=? AND task_type=?');
  return {
   evaluate(identity,strategy,training,holdout,trainReport,holdoutReport){
    const e=assessFunctionalEvidence(identity,strategy,training,holdout,trainReport,holdoutReport);
-   const state=e.eligible?'eligible':'blocked';put.run(e.key,e.taskType,state,JSON.stringify(e));return {...e,state};
+   const state=e.eligible?'eligible':'blocked';write(e.key,e.taskType,state,JSON.stringify(e));return {...e,state};
   },
   activate(identity,taskType){
    const key=modelKey(identity),row=key&&read.get(key,taskType);
    if(row?.state!=='eligible')throw Error('Policy not eligible');
-   put.run(key,taskType,'active',row.evidence);
+   write(key,taskType,'active',row.evidence);
   },
   revoke(identity,taskType){
    const key=modelKey(identity),row=key&&read.get(key,taskType);
-   if(row)put.run(key,taskType,'blocked',row.evidence);
+   if(row)write(key,taskType,'blocked',row.evidence);
   },
   get(identity,taskType){
    const key=modelKey(identity),row=key&&read.get(key,taskType);
@@ -43,6 +46,7 @@ export function openFunctionalRegistry(path){
    const e=JSON.parse(row.evidence);
    return e.eligible===true&&e.key===key&&e.taskType===taskType&&['file','chunk'].includes(e.strategy)?e.strategy:null;
   },
+  history(){return db.prepare('SELECT * FROM functional_history ORDER BY id DESC LIMIT 1000').all().map(r=>({...r,evidence:JSON.parse(r.evidence)}));},
   list(){return db.prepare('SELECT key,task_type,state,evidence FROM functional_registry').all().map(r=>({...r,evidence:JSON.parse(r.evidence)}));},
   close(){db.close();}
  };
