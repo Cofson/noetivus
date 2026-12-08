@@ -29,7 +29,10 @@ const identity = { ...found, agent: "noetivus-local", agent_version: "1" };
 const repeats = Number(process.env.NOETIVUS_REPEATS || 2);
 const maxAttempts = Number(process.env.NOETIVUS_ATTEMPTS || 4);
 const retryTokenBudget = Number(process.env.NOETIVUS_RETRY_BUDGET || 4096);
+const mismatchRecovery = process.env.NOETIVUS_MISMATCH_RECOVERY || "default";
+if (!["default", "full"].includes(mismatchRecovery)) throw Error("Invalid mismatch recovery");
 const report = await verifiedBenchmark(tasks, {
+  mismatchRecovery,
   model,
   baseUrl,
   repeats,
@@ -53,6 +56,7 @@ console.log(
     {
       identity,
       strategy,
+      mismatchRecovery,
       datasetSha256: createHash("sha256").update(raw).digest("hex"),
       distinctTasks: tasks.length,
       maxAttempts,
