@@ -70,7 +70,9 @@ export function observeSession(events, agent, rates) {
   const messages = new Map(); // message id -> usage
   let toolCalls = 0,
     toolOutputBytes = 0,
-    completed = 0;
+    completed = 0,
+    apiErrors = 0,
+    reportedCostUsd = null;
   const claude = agent !== "codex";
   for (const e of events) {
     if (!e || typeof e !== "object") throw Error("Invalid event");
@@ -80,12 +82,24 @@ export function observeSession(events, agent, rates) {
     ) {
       if (e.is_error || (e.subtype && e.subtype !== "success"))
         throw Error("Failed terminal event");
+      if (Number.isFinite(e.total_cost_usd)) reportedCostUsd = e.total_cost_usd;
       const u = terminalUsage(e);
       sessionCost(u, rates);
       for (const k of Object.keys(totals)) totals[k] += u[k] ?? 0;
       completed++;
     }
-    if (agent === "claude-transcript" && e.type === "assistant") {
+    // Claude Code records its own running cost estimate; keep the latest value
+    // so operator-rate estimates can be compared against it.
+    if (agent === "claude-transcript" && e.type === "cost-state") {
+      if (Number.isFinite(e.totalCostUSD)) reportedCostUsd = e.totalCostUSD;
+    }
+    // Synthetic messages record client-side failures (for example an API or
+    // authentication error) and carry no billable usage.
+    const failed =
+      e.type === "assistant" &&
+      (e.isApiErrorMessage === true || e.message?.model === "<synthetic>");
+    if (agent === "claude-transcript" && failed) apiErrors++;
+    if (agent === "claude-transcript" && e.type === "assistant" && !failed) {
       const id = e.message?.id;
       const u = transcriptUsage(e);
       if (typeof id === "string" && id && u) {
@@ -145,11 +159,15 @@ export function observeSession(events, agent, rates) {
     // Re-read after the agent edited the file: usually expected, not waste.
     readsAfterEdit: reads.counts.afterChange,
     uniqueReadPaths: reads.paths(),
+    apiErrors,
     toolOutputBytes,
     usage: totals,
     cost,
     tokenShare: shares(cost.buckets),
     costShare: shares(cost.breakdown),
+    // Cost reported by the agent itself, when present. Differences from
+    // cost.estimatedUsd point to rate or parsing problems.
+    reportedCostUsd,
     verified: false,
   };
 }

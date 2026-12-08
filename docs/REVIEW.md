@@ -35,9 +35,14 @@ payloads are hashed or dropped, never reported. Byte counts are not token
 counts. Codex shell reads are not inferred. A repeated read is a signal for
 review, not proof that the tokens could have been saved.
 
-The transcript format is undocumented and was implemented against fixtures.
-Before relying on it, compare the totals for one real session with the
-provider's usage view. This is offline observation, not optimization or
+`apiErrors` counts synthetic client-side error messages, which carry no usage
+and are excluded. `reportedCostUsd` is the cost Claude Code recorded itself
+(`total_cost_usd` on a result, the latest `cost-state` in a transcript); a
+large gap from `cost.estimatedUsd` points to wrong rates or a parsing problem.
+
+The transcript format is undocumented. Field names were checked against a real
+Claude Code 2.1 transcript, but only from a failed (unauthenticated) run, so
+token totals have not yet been compared with a real successful session. This is offline observation, not optimization or
 invoice reconciliation.
 
 ## Evaluation protocol

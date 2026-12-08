@@ -140,3 +140,51 @@ test("reports cost share separately from token share", () => {
   assert.ok(Math.abs(r.costShare.cachedRead - 90 / 390) < 1e-12);
   assert.ok(Math.abs(r.costShare.output - 300 / 390) < 1e-12);
 });
+
+test("transcript mode skips synthetic error messages", () => {
+  const error = {
+    type: "assistant",
+    isApiErrorMessage: true,
+    message: {
+      id: "e1",
+      model: "<synthetic>",
+      content: [{ type: "text", text: "Authentication error" }],
+      usage: { input_tokens: 0, output_tokens: 0 },
+    },
+  };
+  assert.throws(
+    () => observeSession([error], "claude-transcript", rates),
+    /No assistant messages/,
+  );
+  const ok = assistant("m1", [], { input_tokens: 10, output_tokens: 1 });
+  const r = observeSession([error, ok], "claude-transcript", rates);
+  assert.equal(r.completed, 1);
+  assert.equal(r.apiErrors, 1);
+});
+
+test("reports the agent's own cost when present", () => {
+  const ok = assistant("m1", [], { input_tokens: 10, output_tokens: 1 });
+  const r = observeSession(
+    [
+      ok,
+      { type: "cost-state", totalCostUSD: 0.5 },
+      { type: "cost-state", totalCostUSD: 0.75 },
+    ],
+    "claude-transcript",
+    rates,
+  );
+  assert.equal(r.reportedCostUsd, 0.75);
+  const result = {
+    type: "result",
+    total_cost_usd: 0.2,
+    usage: { input_tokens: 5, output_tokens: 2 },
+  };
+  assert.equal(
+    observeSession([result], "claude-code", rates).reportedCostUsd,
+    0.2,
+  );
+  assert.equal(
+    observeSession([ok], "claude-transcript", rates).reportedCostUsd,
+    null,
+  );
+});
