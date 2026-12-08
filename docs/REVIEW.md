@@ -1,28 +1,42 @@
 # Review baseline
 
-Feature freeze: prioritize evidence and maintainability over new optimization infrastructure.
+Feature freeze: prioritize evidence and maintainability.
 
-## Canonical experiment
-Use scripts/experiment.js for paired functional evaluation without a preexisting
-policy. Select file explicitly; use a fixed dataset of 20–30 real tasks with
-executable tests and pinned repository revisions. Keep raw JSON locally and
-publish sanitized reports with dataset hash, model digest, task count, both
-success rates, regressions, total tokens including retries, and tokens per
-verified success. Do not tune on the evaluation dataset. The existing examples
-are smoke/pilot tasks, not a representative real-world benchmark.
+## Completed maintenance
+- Committed npm lockfile and reproducible CI installs.
+- Formatted JavaScript source, scripts and tests.
+- Central changelog and limitations.
 
-## Cost accounting
-scripts/session-cost.js estimates terminal-event cost using separate uncached,
-cache-read, cache-write and output rates. Rates are supplied by the operator.
-It is not a full session parser, invoice reconciliation or agent optimizer.
+## Canonical entrypoints
+- Functional experiment: `scripts/experiment.js` (file strategy first).
+- Historical comprehension experiments: `scripts/benchmark-repeat.js`.
+- Sandbox smoke: `scripts/check-sandbox.js`.
+- Agent terminal cost: `scripts/session-cost.js`.
+- Offline session observability: `scripts/observe-session.js`.
 
-## Open review items
-- Generate and commit npm lockfile using npm, then switch CI to npm ci.
-- Format existing code and audit runtime reachability before deleting modules.
-- Consolidate historical release notes and benchmark entrypoints after checking
-  compatibility; retain historical evidence.
-- Re-import original local benchmark JSON before publishing numerical claims.
-- Collect real agent traces, identify repeated reads and large tool outputs.
-- Validate on a representative real task corpus and real paid agent sessions.
-- Review AST limitations and sandbox security.
-No real experiment has been executed by this change.
+Historical entrypoints remain compatible pending reachability review.
+
+## Session observability
+Run `node scripts/observe-session.js codex SESSION.jsonl RATES.json` or use
+`claude-code` for one Claude result. Supply operator pricing in USD per million
+tokens with input, cachedRead, cacheWrite and output keys. The report aggregates
+completed Codex turns, Claude Read calls and repeated exact paths, and supported
+tool output byte counts. It does not retain paths or payloads in its report.
+Byte counts are not token counts. Codex shell reads are not inferred.
+Use only one session per file. This is offline observation, not optimization
+or invoice reconciliation. Real CLI schema compatibility remains to be tested.
+
+## Evaluation protocol
+Freeze 20–30 real tasks with pinned revisions, executable tests and a dataset
+hash before evaluation. Keep tuning tasks separate. Run the canonical experiment
+with Docker opt-in and a fixed model digest. Publish sanitized aggregate results
+with success rates, regressions, all retry tokens and tokens per verified success.
+Existing examples are pilots, not representative evidence.
+
+## Remaining gates
+- Runtime reachability audit before deleting modules.
+- Historical harness and documentation consolidation.
+- Re-import original benchmark JSON before publishing numerical claims.
+- Collect actual agent sessions and validate the parser.
+- Execute representative real-task benchmark.
+- Independent sandbox and security review.
