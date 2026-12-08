@@ -45,7 +45,11 @@ The service binds to loopback through Compose and stores SQLite in a named volum
 
 ## Scope and limitations
 
-One process, SQLite, simple dashboard, completed-event adapters, opt-in discovery and paired benchmark runner. Strategy evolution and PostgreSQL adapters remain experimental modules; automatic strategy deployment, SSO, public hosting and independent security validation are not included. No measured savings are claimed. See [beta architecture audit](docs/beta-audit.md).
+One process, SQLite, simple dashboard, completed-event adapters, opt-in discovery and paired benchmark runner. Strategy evolution and PostgreSQL adapters remain experimental modules; automatic strategy deployment, SSO, public hosting and independent security validation are not included. No representative paid-agent savings have been established. Local pilot measurements are not yet published as reproducible evidence. See [beta architecture audit](docs/beta-audit.md).
+
+## Review and functional experiment
+
+See [review baseline](docs/REVIEW.md). For a paired functional experiment without a preexisting policy, use `NOETIVUS_ALLOW_DOCKER=1 node scripts/experiment.js DATASET MODEL file`. For cache-aware terminal-event cost estimates, use `node scripts/session-cost.js EVENT_JSON RATES_JSON`.
 
 ## Development validation
 
