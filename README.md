@@ -54,3 +54,7 @@ See [review baseline](docs/REVIEW.md). For a paired functional experiment withou
 ## Development validation
 
 See [current validation checklist](docs/beta27.md) and [consolidated beta validation](docs/beta20.md) for regression commands, holdout strategy evaluation and the optional restricted Docker smoke test. These are not production readiness evidence.
+
+## Contributor and reviewer handoff
+
+Development is feature-frozen pending independent review. See [CONTRIBUTING.md](CONTRIBUTING.md), [review handoff](docs/reviewer-handoff.md), [benchmark evidence](docs/benchmark-results.md), and [SECURITY.md](SECURITY.md). This is an experimental private beta, not a production release.
