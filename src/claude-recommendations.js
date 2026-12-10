@@ -112,7 +112,10 @@ export function recommend(report) {
   if (
     top &&
     toolBytes &&
-    (top.outputBytes / toolBytes >= 0.4 || top.maxOutputBytes >= 100 * 1024)
+    // A dominant share of a small total is not worth acting on: require real
+    // volume (about 50k tokens in total) or one very large result.
+    ((top.outputBytes / toolBytes >= 0.4 && top.outputBytes >= 200 * 1024) ||
+      top.maxOutputBytes >= 100 * 1024)
   ) {
     const mcp = top.name.startsWith("mcp:");
     // About four bytes of text per token: an order-of-magnitude guide only.
