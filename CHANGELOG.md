@@ -20,6 +20,12 @@
 - claude-report recommendations: concrete actions with upper-bound savings
   (subagent and main model re-pricing, idle cache rebuilds priced as write
   minus read, cache churn, large contexts, tool output, re-reads).
+- claude-report fixes from the first tester reports: image data in tool
+  results is counted separately from text; Claude Code's own cost is compared
+  only for sessions wholly inside the window; projects counted once per
+  session; recommendations carry a confidence level and are ranked by it;
+  idle-rebuild advice reflects the 1-hour cache; MCP-specific output advice;
+  screenshot recommendation.
 - claude-report --compare: before/after comparison normalized per session,
   message and tool call, with resolved and new recommendations and sample
   warnings.

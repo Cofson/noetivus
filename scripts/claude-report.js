@@ -180,10 +180,12 @@ out.push(
   `Claude Code report ${since ? "since " + since : "(all time)"} · prices as of ${report.pricing.asOf}`,
   `${num(t.sessions)} sessions · ${num(t.messages)} API messages · ${num(t.toolCalls)} tool calls · ${t.filesScanned} files`,
   "",
-  `Estimated cost (API list price): ${usd(report.costUsd.total)}` +
-    (report.reportedCostUsd != null
-      ? ` · Claude Code's own estimate: ${usd(report.reportedCostUsd)}`
-      : ""),
+  `Estimated cost (API list price): ${usd(report.costUsd.total)}`,
+  ...(report.reportedCostUsd != null
+    ? [
+        `Claude Code's own estimate for the same ${t.sessions - t.partialSessions} whole sessions: ${usd(report.reportedCostUsd)} (ours ${usd(report.reportedComparableUsd)}, difference ${(((report.reportedComparableUsd - report.reportedCostUsd) / report.reportedCostUsd) * 100).toFixed(1)}%)`,
+      ]
+    : []),
   "",
   "                 tokens   share of tokens   share of cost",
 );
@@ -204,7 +206,8 @@ for (const m of report.models)
 out.push("", "Tools by output size:");
 for (const tool of report.tools.slice(0, 8))
   out.push(
-    `  ${tool.name.padEnd(22)} ${num(tool.calls).padStart(7)} calls  ${kb(tool.outputBytes).padStart(9)}`,
+    `  ${tool.name.padEnd(22)} ${num(tool.calls).padStart(7)} calls  ${kb(tool.outputBytes).padStart(9)} text` +
+      (tool.images ? `  ${num(tool.images)} images` : ""),
   );
 out.push(
   "",
@@ -225,7 +228,11 @@ if (report.recommendations.length) {
     "Recommendations (estimates are upper bounds; verify with --compare):",
   );
   report.recommendations.forEach((r, i) => {
-    out.push("", `${i + 1}. ${r.title}`, `   Why: ${r.evidence}`);
+    out.push(
+      "",
+      `${i + 1}. ${r.title} [${r.confidence} confidence]`,
+      `   Why: ${r.evidence}`,
+    );
     for (const a of r.actions) out.push(`   - ${a}`);
     out.push(`   Potential: ${r.estimateNote}`, `   Caveat: ${r.caveat}`);
   });

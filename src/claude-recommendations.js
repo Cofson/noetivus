@@ -16,6 +16,7 @@ export function recommend(report) {
   if (pm.subagentCostUsd / total >= 0.05 && pm.subagentSavingsIfSonnetUsd > 0)
     out.push({
       id: "subagent-model",
+      confidence: "medium",
       title: "Run subagents on a cheaper model",
       evidence: `Subagents on Opus/Fable cost ${usd(pm.subagentCostUsd)} (${pct(pm.subagentCostUsd / total)} of total) over ${pm.subagentMessages} messages.`,
       actions: [
@@ -31,6 +32,7 @@ export function recommend(report) {
   if (pm.mainCostUsd / total >= 0.5 && pm.mainSavingsIfSonnetUsd > 0)
     out.push({
       id: "main-model",
+      confidence: "low",
       title: "Use Sonnet for routine work, Opus for hard problems",
       evidence: `${pct(pm.mainCostUsd / total)} of cost (${usd(pm.mainCostUsd)}) is on Opus/Fable in main sessions.`,
       actions: [
@@ -44,20 +46,27 @@ export function recommend(report) {
     });
 
   const rb = a.cacheRebuilds;
-  if (rb.avoidableUsd / total >= 0.05)
+  if (rb.avoidableUsd / total >= 0.05) {
+    const hour = rb.oneHourCache > 0 && rb.oneHourCache === rb.afterIdle;
     out.push({
       id: "idle-cache-rebuild",
+      confidence: "high",
       title: "Avoid rebuilding large contexts after breaks",
-      evidence: `${rb.afterIdle} requests re-cached a large context after an idle gap longer than the cache lifetime; those writes cost ${usd(rb.costUsd)} across ${rb.count} rebuilds.`,
+      evidence:
+        `${rb.afterIdle} requests re-cached a large context after an idle gap longer than the cache lifetime; those writes cost ${usd(rb.costUsd)} (${pct(rb.costUsd / total)} of total).` +
+        (hour
+          ? " These sessions use a 1-hour cache, so each rebuild followed a break of more than an hour."
+          : ""),
       actions: [
-        "Before a long break, finish the step or run /compact so less context has to be rebuilt.",
-        "After a break, start unrelated work with /clear instead of continuing a large session.",
+        `Before stepping away for more than ${hour ? "an hour" : "a few minutes"}, run /compact while the cache is still warm, so the next request rebuilds a short summary instead of the full context.`,
+        "After a long or overnight break, start a new session with a one-paragraph summary instead of resuming a very large one.",
       ],
       estimateUsd: rb.avoidableUsd,
       estimateNote: `Up to ${usd(rb.avoidableUsd)}: the difference between cache-write and cache-read prices for those tokens.`,
       caveat:
-        "Some breaks are unavoidable; the estimate assumes the cache would otherwise have been warm.",
+        "Compaction drops detail; some breaks are unavoidable. The estimate assumes the cache would otherwise have been warm.",
     });
+  }
 
   if (
     report.costShare.cacheWrite >= 0.25 &&
@@ -65,6 +74,7 @@ export function recommend(report) {
   )
     out.push({
       id: "cache-churn",
+      confidence: "medium",
       title: "Reduce cache rebuilds within sessions",
       evidence: `Cache writes are ${pct(report.costShare.cacheWrite)} of cost (${usd(report.costUsd.cacheWrite)}), more than is typical when sessions reuse their cache.`,
       actions: [
@@ -83,6 +93,7 @@ export function recommend(report) {
   if ((pt.p90 ?? 0) >= 100000 || pt.over150k / msgs >= 0.1)
     out.push({
       id: "large-context",
+      confidence: "medium",
       title: "Keep the working context smaller",
       evidence: `Median request carries ${pt.p50?.toLocaleString("en-US")} prompt tokens, 90th percentile ${pt.p90?.toLocaleString("en-US")}; ${pt.over150k} requests exceeded 150k.`,
       actions: [
@@ -95,19 +106,29 @@ export function recommend(report) {
         "Too aggressive clearing loses useful context and causes re-reads.",
     });
 
-  const top = report.tools?.[0];
-  const toolBytes = (report.tools ?? []).reduce((s, t) => s + t.outputBytes, 0);
+  const tools = report.tools ?? [];
+  const toolBytes = tools.reduce((x, t) => x + t.outputBytes, 0);
+  const top = [...tools].sort((x, y) => y.outputBytes - x.outputBytes)[0];
   if (
     top &&
     toolBytes &&
     (top.outputBytes / toolBytes >= 0.4 || top.maxOutputBytes >= 100 * 1024)
-  )
+  ) {
+    const mcp = top.name.startsWith("mcp:");
+    // About four bytes of text per token: an order-of-magnitude guide only.
+    const approxTokens = Math.round(top.maxOutputBytes / 4 / 1000);
     out.push({
       id: "tool-output",
+      confidence: "high",
       title: `Trim ${top.name} output`,
-      evidence: `${top.name} produced ${pct(top.outputBytes / toolBytes)} of tool output (${Math.round(top.outputBytes / 1024)} KB over ${top.calls} calls, largest ${Math.round(top.maxOutputBytes / 1024)} KB).`,
-      actions:
-        top.name === "Bash"
+      evidence: `${top.name} produced ${pct(top.outputBytes / toolBytes)} of text tool output (${Math.round(top.outputBytes / 1024)} KB over ${top.calls} calls; largest single result ${Math.round(top.maxOutputBytes / 1024)} KB, roughly ${approxTokens}k tokens).`,
+      actions: mcp
+        ? [
+            "Use the server's filters, field selection or pagination so each call returns less.",
+            "Claude Code warns above 10,000 tokens per MCP result and by default caps results at 25,000 tokens (MAX_MCP_OUTPUT_TOKENS). If that variable was raised, lower it so large results go to a file instead of the context.",
+            "Run heavy lookups in a subagent, so only its summary enters the main session.",
+          ]
+        : top.name === "Bash"
           ? [
               "Add to CLAUDE.md: run tests and builds in quiet mode and show only failures (for example `pytest -q`, `npm test 2>&1 | tail -50`).",
               "Add to CLAUDE.md: do not print whole logs, lockfiles or generated files; search them instead.",
@@ -117,14 +138,41 @@ export function recommend(report) {
             ],
       estimateUsd: null,
       estimateNote:
-        "Tool output stays in context and is paid for again on every later request in the session.",
-      caveat: "Output size is measured in bytes, not tokens.",
+        "Tool output stays in context: it is written to the cache once and re-read on every later request in the session.",
+      caveat: "Measured in bytes of text, not tokens.",
+    });
+  }
+
+  const imageTools = tools
+    .filter((t) => t.images > 0)
+    .sort((x, y) => y.images - x.images);
+  const images = imageTools.reduce((x, t) => x + t.images, 0);
+  if (images >= 20)
+    out.push({
+      id: "screenshots",
+      confidence: "medium",
+      title: "Keep screenshots out of the main context",
+      evidence: `${images} images were returned by tools (${imageTools
+        .slice(0, 3)
+        .map((t) => `${t.name}: ${t.images}`)
+        .join(
+          ", ",
+        )}). Every image stays in context and is re-sent on each later request.`,
+      actions: [
+        "Prefer text snapshots or element queries over screenshots; take a screenshot only when layout matters.",
+        "Run long browser or UI sessions in a subagent, so screenshots stay in its context and only a summary returns.",
+      ],
+      estimateUsd: null,
+      estimateNote:
+        "Image token cost depends on resolution and is not measured here.",
+      caveat: "Some UI work needs screenshots to be done well.",
     });
 
   const r = report.reads;
   if (r.calls >= 10 && r.repeated / r.calls >= 0.1)
     out.push({
       id: "repeated-reads",
+      confidence: "low",
       title: "Reduce re-reading of unchanged files",
       evidence: `${r.repeated} of ${r.calls} reads (${pct(r.repeated / r.calls)}) re-read the same file range with no edit in between.`,
       actions: [
@@ -136,5 +184,11 @@ export function recommend(report) {
       caveat: "Some re-reads are deliberate checks.",
     });
 
-  return out.sort((x, y) => (y.estimateUsd ?? -1) - (x.estimateUsd ?? -1));
+  // Most reliable first; within the same confidence, larger estimates first.
+  const rank = { high: 0, medium: 1, low: 2 };
+  return out.sort(
+    (x, y) =>
+      rank[x.confidence] - rank[y.confidence] ||
+      (y.estimateUsd ?? -1) - (x.estimateUsd ?? -1),
+  );
 }
