@@ -101,7 +101,7 @@ export function claudeReport(
   const messages = new Map(); // message id -> {model, usage, session, sidechain, time}
   const toolUses = new Map(); // tool_use id -> {name, session, input, time, order}
   const toolResults = new Map(); // tool_use id -> resultSize()
-  const reportedCost = new Map(); // session -> latest cost-state USD
+  const reportedCost = new Map(); // session -> { usd, t } of the latest cost-state
   const sessionCwd = new Map(); // session -> first working directory (hashed)
   const partial = new Set(); // sessions with messages outside the window
   let apiErrors = 0,
@@ -110,8 +110,23 @@ export function claudeReport(
   for (const { events } of files) {
     for (const e of events) {
       const session = e.sessionId ?? e.session_id ?? null;
-      if (e.type === "cost-state" && session && Number.isFinite(e.totalCostUSD))
-        reportedCost.set(session, e.totalCostUSD);
+      if (
+        e.type === "cost-state" &&
+        session &&
+        Number.isFinite(e.totalCostUSD)
+      ) {
+        // Files are read in directory order, not time order. Keep the entry
+        // with the latest timestamp; without timestamps keep the largest
+        // value, since the figure is cumulative within a session.
+        const prev = reportedCost.get(session);
+        const t = Date.parse(e.timestamp);
+        const later =
+          !prev ||
+          (Number.isFinite(t) && Number.isFinite(prev.t)
+            ? t > prev.t
+            : e.totalCostUSD > prev.usd);
+        if (later) reportedCost.set(session, { usd: e.totalCostUSD, t });
+      }
       if (!["assistant", "user"].includes(e.type)) continue;
       if (!inWindow(e)) {
         if (session) partial.add(session);
@@ -378,7 +393,7 @@ export function claudeReport(
   const whole = [...reportedCost].filter(
     ([s]) => bySession.has(s) && !partial.has(s),
   );
-  const reported = whole.reduce((a, [, v]) => a + v, 0);
+  const reported = whole.reduce((a, [, v]) => a + v.usd, 0);
   const reportedScopeUsd = [...bySession]
     .filter(([s]) => whole.some(([w]) => w === s))
     .reduce((a, [, x]) => a + x.costUsd, 0);
@@ -428,7 +443,8 @@ export function claudeReport(
 
   const report = {
     kind: "noetivus-claude-report",
-    version: 2,
+    // 3: tool outputBytes counts text only; images are counted separately.
+    version: 3,
     pricing: { asOf: PRICING_AS_OF, source: PRICING_SOURCE },
     window: { since: since ?? null },
     totals: {

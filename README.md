@@ -16,13 +16,15 @@ Full tables, caveats and aggregate JSON: [benchmark evidence](docs/benchmark-res
 | --- | ---: | --- |
 | Comprehension holdout, 3 models, 10 tasks × 2 repeats each | −49.70% | 60/60 both arms |
 | Functional pilot, 3 models, pooled repeated runs | −53.29% | 28/48 → 36/48, **2 regressions** |
-| Shipping follow-up with recovery | **+22.98%** | 2/2 both arms |
+| Shipping follow-up (`functional-shipping-v2`) | **+22.98%** | 2/2 both arms |
 
 What this shows: context selection can remove tokens in controlled tasks with
 injected distractor files. What it does not show: savings on representative
 tasks, savings in paid multi-step agent loops (Claude Code, Codex), or cost
-savings once prompt caching is priced in. The recovery result shows that retry
-logic can erase the selection savings entirely.
+savings once prompt caching is priced in. In the shipping follow-up the
+candidate used more tokens than the baseline, so the pilot savings did not
+carry over to that run. Raw pilot reports are private; the table matches the
+aggregates in [docs/evidence](docs/evidence/pilot-aggregates.json).
 
 ## Quick start
 

@@ -28,6 +28,15 @@
   screenshot recommendation.
 - claude-report: tool-output recommendation and signal require real volume
   (200 KB of text in total or a 100 KB single result), not only a large share.
+- claude-report schema version 3 (tool outputBytes is text only). --compare
+  detects the measurement method from the tool rows, skips tool output when
+  the methods differ and warns when report versions differ.
+- Claude Code's own cost: latest cost-state by timestamp, else the largest
+  cumulative value, instead of the last one in file order.
+- --compare treats changes under 0.5% as unchanged; identical periods no
+  longer report higher cost.
+- README: shipping follow-up no longer described as a recovery run, which the
+  evidence does not state; table checked against the aggregate JSON.
 - claude-report --compare: before/after comparison normalized per session,
   message and tool call, with resolved and new recommendations and sample
   warnings.
