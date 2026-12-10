@@ -131,14 +131,19 @@ export function recommend(report) {
             "Claude Code warns above 10,000 tokens per MCP result and by default caps results at 25,000 tokens (MAX_MCP_OUTPUT_TOKENS). If that variable was raised, lower it so large results go to a file instead of the context.",
             "Run heavy lookups in a subagent, so only its summary enters the main session.",
           ]
-        : top.name === "Bash"
+        : top.name === "PowerShell"
           ? [
-              "Add to CLAUDE.md: run tests and builds in quiet mode and show only failures (for example `pytest -q`, `npm test 2>&1 | tail -50`).",
-              "Add to CLAUDE.md: do not print whole logs, lockfiles or generated files; search them instead.",
+              "Add to CLAUDE.md: run tests and builds quietly and show only failures (for example pipe through `Select-Object -Last 50`).",
+              "Add to CLAUDE.md: do not print whole logs or generated files with Get-Content; use Select-String instead.",
             ]
-          : [
-              "Ask for narrower results (specific paths, line ranges, filters) and limit result size where the tool allows it.",
-            ],
+          : top.name === "Bash"
+            ? [
+                "Add to CLAUDE.md: run tests and builds in quiet mode and show only failures (for example `pytest -q`, `npm test 2>&1 | tail -50`).",
+                "Add to CLAUDE.md: do not print whole logs, lockfiles or generated files; search them instead.",
+              ]
+            : [
+                "Ask for narrower results (specific paths, line ranges, filters) and limit result size where the tool allows it.",
+              ],
       estimateUsd: null,
       estimateNote:
         "Tool output stays in context: it is written to the cache once and re-read on every later request in the session.",

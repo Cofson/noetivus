@@ -28,6 +28,11 @@
   screenshot recommendation.
 - claude-report: tool-output recommendation and signal require real volume
   (200 KB of text in total or a 100 KB single result), not only a large share.
+- claude-report reconciliation: per whole session, our estimate next to
+  Claude Code's own, with transcript files, compaction markers and detected
+  restarts of Claude Code's cost counter (a resumed process starts again from
+  zero; segmentsUsd adds the last value of each run). Printed as a cost check.
+- PowerShell-specific tool output advice.
 - claude-report schema version 3 (tool outputBytes is text only). --compare
   detects the measurement method from the tool rows, skips tool output when
   the methods differ and warns when report versions differ.

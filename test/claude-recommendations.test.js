@@ -310,3 +310,45 @@ test("reports no change when two periods are identical", () => {
   assert.match(c.verdict, /No meaningful change/);
   assert.ok(c.rows.every((row) => row.better === null));
 });
+
+test("reconciles per session and detects restarted cost counters", () => {
+  const cs = (usd, min) => ({
+    type: "cost-state",
+    sessionId: "s1",
+    timestamp: at(min),
+    totalCostUSD: usd,
+  });
+  const first = [msg("m1", { min: 0 }), cs(1.0, 1), cs(2.0, 2)];
+  // Resumed later in a new process: Claude Code's counter starts again.
+  const resumed = [
+    msg("m2", { min: 90 }),
+    cs(0.5, 91),
+    cs(0.8, 92),
+    {
+      type: "system",
+      subtype: "compact_boundary",
+      sessionId: "s1",
+      timestamp: at(93),
+    },
+  ];
+  const r = claudeReport([{ events: first }, { events: resumed }]);
+  const row = r.reconciliation[0];
+  assert.equal(row.reportedUsd, 0.8);
+  assert.equal(row.resets, 1);
+  assert.ok(Math.abs(row.segmentsUsd - 2.8) < 1e-12);
+  assert.equal(row.files, 2);
+  assert.equal(row.compactions, 1);
+  assert.equal(row.messages, 2);
+  assert.match(row.id, /^[0-9a-f]{8}$/);
+});
+
+test("gives PowerShell-specific output advice", () => {
+  const events = [
+    msg("m1", { content: [call("t1", "PowerShell")] }),
+    user("t1", "x".repeat(300 * 1024)),
+  ];
+  const rec = claudeReport([{ events }]).recommendations.find(
+    (x) => x.id === "tool-output",
+  );
+  assert.match(rec.actions[0], /Select-Object/);
+});
