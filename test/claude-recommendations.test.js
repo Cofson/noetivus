@@ -145,3 +145,80 @@ test("warns when price tables differ", () => {
   const b = { ...a, pricing: { ...a.pricing, asOf: "2027-01-01" } };
   assert.ok(compareReports(a, b).warnings.some((w) => /price tables/.test(w)));
 });
+
+const user = (toolUseId, content, min = 0, session = "s1") => ({
+  type: "user",
+  sessionId: session,
+  timestamp: at(min),
+  message: {
+    content: [{ type: "tool_result", tool_use_id: toolUseId, content }],
+  },
+});
+const call = (id, name) => ({ type: "tool_use", id, name, input: {} });
+
+test("measures image data separately from text output", () => {
+  const png = {
+    type: "image",
+    source: { type: "base64", data: "A".repeat(300000) },
+  };
+  const events = [];
+  for (let i = 0; i < 25; i++) {
+    events.push(
+      msg("m" + i, { min: i, content: [call("t" + i, "mcp__browser__shot")] }),
+    );
+    events.push(user("t" + i, [png, { type: "text", text: "ok" }], i));
+  }
+  const r = claudeReport([{ events }]);
+  const tool = r.tools[0];
+  assert.equal(tool.images, 25);
+  assert.equal(tool.outputBytes, 50);
+  assert.equal(tool.imageBytes, 25 * 300000);
+  assert.ok(ids(r).includes("screenshots"));
+});
+
+test("compares Claude Code's own cost only for whole sessions in the window", () => {
+  const events = [
+    { ...msg("m1", { min: 0 }), timestamp: "2026-11-08T10:00:00Z" },
+    msg("m2", { min: 0 }),
+    { type: "cost-state", sessionId: "s1", totalCostUSD: 1.23 },
+  ];
+  const all = claudeReport([{ events }]);
+  assert.equal(all.reportedCostUsd, 1.23);
+  assert.ok(Math.abs(all.reportedComparableUsd - all.costUsd.total) < 1e-12);
+  const windowed = claudeReport([{ events }], { since: "2026-11-09" });
+  assert.equal(windowed.reportedCostUsd, null);
+  assert.equal(windowed.totals.partialSessions, 1);
+});
+
+test("counts a project once per session even if the working directory changes", () => {
+  const events = [
+    { ...msg("m1"), cwd: "/repo" },
+    { ...msg("m2"), cwd: "/repo/sub" },
+    { ...msg("m3", { session: "s2" }), cwd: "/other" },
+  ];
+  assert.equal(claudeReport([{ events }]).totals.projects, 2);
+});
+
+test("ranks reliable idle-rebuild savings above model re-pricing and names the 1h cache", () => {
+  const rebuild = {
+    input_tokens: 10,
+    cache_creation_input_tokens: 300000,
+    cache_creation: { ephemeral_1h_input_tokens: 300000 },
+    output_tokens: 500,
+  };
+  const r = claudeReport([
+    {
+      events: [msg("m1", { min: 0 }), msg("m2", { min: 120, usage: rebuild })],
+    },
+  ]);
+  assert.equal(r.recommendations[0].id, "idle-cache-rebuild");
+  assert.match(r.recommendations[0].evidence, /1-hour cache/);
+  const order = { high: 0, medium: 1, low: 2 };
+  const ranks = r.recommendations.map((x) => order[x.confidence]);
+  assert.deepEqual(ranks, [...ranks].sort());
+  // Within the cache lifetime, a 1h write after 30 minutes is not idle.
+  const warm = claudeReport([
+    { events: [msg("m1", { min: 0 }), msg("m2", { min: 30, usage: rebuild })] },
+  ]);
+  assert.equal(warm.analysis.cacheRebuilds.afterIdle, 0);
+});

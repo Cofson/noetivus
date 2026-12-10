@@ -40,6 +40,25 @@ function toolLabel(name) {
   return m ? "mcp:" + short(m[1]) : name;
 }
 
+// Text and images in a tool result are measured separately: base64 image data
+// is large in bytes but costs a bounded number of tokens per image.
+export function resultSize(content) {
+  const size = { textBytes: 0, images: 0, imageBytes: 0 };
+  const walk = (c) => {
+    if (c == null) return;
+    if (typeof c === "string") size.textBytes += Buffer.byteLength(c);
+    else if (Array.isArray(c)) c.forEach(walk);
+    else if (c.type === "text" && typeof c.text === "string")
+      size.textBytes += Buffer.byteLength(c.text);
+    else if (c.type === "image") {
+      size.images++;
+      size.imageBytes += String(c.source?.data ?? "").length;
+    } else size.textBytes += Buffer.byteLength(JSON.stringify(c));
+  };
+  walk(content);
+  return size;
+}
+
 function failed(e) {
   return e.isApiErrorMessage === true || e.message?.model === "<synthetic>";
 }
@@ -81,9 +100,10 @@ export function claudeReport(
 
   const messages = new Map(); // message id -> {model, usage, session, sidechain, time}
   const toolUses = new Map(); // tool_use id -> {name, session, input, time, order}
-  const toolResults = new Map(); // tool_use id -> bytes
+  const toolResults = new Map(); // tool_use id -> resultSize()
   const reportedCost = new Map(); // session -> latest cost-state USD
-  const projects = new Set();
+  const sessionCwd = new Map(); // session -> first working directory (hashed)
+  const partial = new Set(); // sessions with messages outside the window
   let apiErrors = 0,
     order = 0;
 
@@ -92,8 +112,13 @@ export function claudeReport(
       const session = e.sessionId ?? e.session_id ?? null;
       if (e.type === "cost-state" && session && Number.isFinite(e.totalCostUSD))
         reportedCost.set(session, e.totalCostUSD);
-      if (!["assistant", "user"].includes(e.type) || !inWindow(e)) continue;
-      if (typeof e.cwd === "string") projects.add(short(e.cwd));
+      if (!["assistant", "user"].includes(e.type)) continue;
+      if (!inWindow(e)) {
+        if (session) partial.add(session);
+        continue;
+      }
+      if (typeof e.cwd === "string" && !sessionCwd.has(session))
+        sessionCwd.set(session, short(e.cwd));
       if (e.type === "assistant" && failed(e)) {
         apiErrors++;
         continue;
@@ -148,10 +173,7 @@ export function claudeReport(
           )
             continue;
           if (!toolResults.has(item.tool_use_id))
-            toolResults.set(
-              item.tool_use_id,
-              Buffer.byteLength(JSON.stringify(item.content ?? "")),
-            );
+            toolResults.set(item.tool_use_id, resultSize(item.content));
         }
       }
     }
@@ -218,7 +240,13 @@ export function claudeReport(
   // session's first request. After an idle gap longer than the cache lifetime
   // the rebuild is caused by the pause; the avoidable part is the difference
   // between the write price and the read price of the same tokens.
-  const rebuilds = { count: 0, afterIdle: 0, costUsd: 0, avoidableUsd: 0 };
+  const rebuilds = {
+    count: 0,
+    afterIdle: 0,
+    oneHourCache: 0,
+    costUsd: 0,
+    avoidableUsd: 0,
+  };
   const perSession = new Map();
   for (const m of priced) {
     if (!perSession.has(m.session)) perSession.set(m.session, []);
@@ -237,6 +265,7 @@ export function claudeReport(
         (m.raw.cache_creation?.ephemeral_1h_input_tokens ?? 0) > 0;
       if (Number.isFinite(gap) && gap > (oneHour ? 3600e3 : 300e3)) {
         rebuilds.afterIdle++;
+        if (oneHour) rebuilds.oneHourCache++;
         const asRead = messageCost(
           m.model,
           {
@@ -296,13 +325,22 @@ export function claudeReport(
     const row = tools.get(label) ?? {
       name: label,
       calls: 0,
+      // Text output only; images are counted separately.
       outputBytes: 0,
       maxOutputBytes: 0,
+      images: 0,
+      imageBytes: 0,
     };
-    const bytes = toolResults.get(id) ?? 0;
+    const size = toolResults.get(id) ?? {
+      textBytes: 0,
+      images: 0,
+      imageBytes: 0,
+    };
     row.calls++;
-    row.outputBytes += bytes;
-    row.maxOutputBytes = Math.max(row.maxOutputBytes, bytes);
+    row.outputBytes += size.textBytes;
+    row.maxOutputBytes = Math.max(row.maxOutputBytes, size.textBytes);
+    row.images += size.images;
+    row.imageBytes += size.imageBytes;
     tools.set(label, row);
     const s = bySession.get(t.session);
     if (s) s.toolCalls++;
@@ -335,9 +373,15 @@ export function claudeReport(
     (a, b) => b.costUsd - a.costUsd,
   );
   const costShare = shares(usd);
-  const reported = [...reportedCost]
-    .filter(([s]) => bySession.has(s))
-    .reduce((a, [, v]) => a + v, 0);
+  // Claude Code's own figure covers whole sessions. Compare it only for
+  // sessions that lie entirely inside the window.
+  const whole = [...reportedCost].filter(
+    ([s]) => bySession.has(s) && !partial.has(s),
+  );
+  const reported = whole.reduce((a, [, v]) => a + v, 0);
+  const reportedScopeUsd = [...bySession]
+    .filter(([s]) => whole.some(([w]) => w === s))
+    .reduce((a, [, x]) => a + x.costUsd, 0);
 
   // Signals: heuristics that point at where to look. Not proof of waste.
   const signals = [];
@@ -388,7 +432,8 @@ export function claudeReport(
     window: { since: since ?? null },
     totals: {
       sessions: bySession.size,
-      projects: projects.size,
+      projects: new Set(sessionCwd.values()).size,
+      partialSessions: [...partial].filter((s) => bySession.has(s)).length,
       messages: messages.size,
       apiErrors,
       toolCalls: toolUses.size,
@@ -396,7 +441,9 @@ export function claudeReport(
     },
     tokens,
     costUsd: { ...usd, total: totalUsd },
-    reportedCostUsd: reported || null,
+    // Claude Code's own estimate and ours for the same whole sessions.
+    reportedCostUsd: whole.length ? reported : null,
+    reportedComparableUsd: whole.length ? reportedScopeUsd : null,
     tokenShare: shares(tokens),
     costShare,
     models: [...byModel.values()].sort((a, b) => b.costUsd - a.costUsd),

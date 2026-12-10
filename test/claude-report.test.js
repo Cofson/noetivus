@@ -105,10 +105,7 @@ test("deduplicates resumed sessions and repeated message lines", () => {
   assert.equal(r.totals.toolCalls, 1);
   assert.ok(Math.abs(r.costUsd.total - 0.348) < 1e-12);
   assert.equal(r.tools[0].name, "Read");
-  assert.equal(
-    r.tools[0].outputBytes,
-    Buffer.byteLength(JSON.stringify("file body")),
-  );
+  assert.equal(r.tools[0].outputBytes, Buffer.byteLength("file body"));
 });
 
 test("output carries no paths, prompts, contents or MCP server names", () => {
