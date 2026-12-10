@@ -399,7 +399,8 @@ export function claudeReport(
   if (
     toolBytes > 0 &&
     toolRows[0] &&
-    toolRows[0].outputBytes / toolBytes >= 0.4
+    toolRows[0].outputBytes / toolBytes >= 0.4 &&
+    toolRows[0].outputBytes >= 200 * 1024
   )
     signals.push({
       id: "dominant-tool-output",

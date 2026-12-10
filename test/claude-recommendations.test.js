@@ -222,3 +222,23 @@ test("ranks reliable idle-rebuild savings above model re-pricing and names the 1
   ]);
   assert.equal(warm.analysis.cacheRebuilds.afterIdle, 0);
 });
+
+test("does not flag a dominant share of small tool output", () => {
+  // Tester report: 41% of text output, but 51 KB in total and 3 KB at most.
+  const events = [];
+  for (let i = 0; i < 20; i++) {
+    events.push(
+      msg("m" + i, {
+        min: i,
+        content: [call("t" + i, "mcp__browser__snapshot")],
+      }),
+    );
+    events.push(user("t" + i, "x".repeat(2600), i));
+  }
+  const r = claudeReport([{ events }]);
+  assert.equal(ids(r).includes("tool-output"), false);
+  assert.equal(
+    r.signals.some((s) => s.id === "dominant-tool-output"),
+    false,
+  );
+});

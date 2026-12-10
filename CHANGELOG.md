@@ -26,6 +26,8 @@
   session; recommendations carry a confidence level and are ranked by it;
   idle-rebuild advice reflects the 1-hour cache; MCP-specific output advice;
   screenshot recommendation.
+- claude-report: tool-output recommendation and signal require real volume
+  (200 KB of text in total or a 100 KB single result), not only a large share.
 - claude-report --compare: before/after comparison normalized per session,
   message and tool call, with resolved and new recommendations and sample
   warnings.
