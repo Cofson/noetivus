@@ -242,3 +242,71 @@ test("does not flag a dominant share of small tool output", () => {
     false,
   );
 });
+
+test("does not compare tool output across measurement methods", () => {
+  const current = claudeReport([
+    {
+      events: [
+        msg("m1", { content: [call("t1", "Bash")] }),
+        user("t1", "x".repeat(2048)),
+      ],
+    },
+  ]);
+  assert.equal(current.version, 3);
+  // An early version 2 report: same shape, but image bytes were in outputBytes
+  // and tool rows had no images field.
+  const old = {
+    ...current,
+    version: 2,
+    tools: current.tools.map(({ images, imageBytes, ...rest }) => ({
+      ...rest,
+      outputBytes: rest.outputBytes + 2e6,
+    })),
+  };
+  const c = compareReports(old, current);
+  const row = c.rows.find((r) => r.metric === "Tool output KB per tool call");
+  assert.equal(row.before, null);
+  assert.equal(row.change, null);
+  assert.ok(c.warnings.some((w) => /measure tool output differently/.test(w)));
+  assert.ok(c.warnings.some((w) => /different report versions/.test(w)));
+  // A version 2 report that already measured text only is comparable.
+  const v2Text = { ...current, version: 2 };
+  const same = compareReports(v2Text, current);
+  assert.notEqual(
+    same.rows.find((r) => r.metric === "Tool output KB per tool call").before,
+    null,
+  );
+});
+
+test("picks Claude Code's latest cost by timestamp, not file order", () => {
+  const events = [
+    msg("m1"),
+    {
+      type: "cost-state",
+      sessionId: "s1",
+      timestamp: "2026-12-01T12:00:00Z",
+      totalCostUSD: 2.5,
+    },
+    {
+      type: "cost-state",
+      sessionId: "s1",
+      timestamp: "2026-12-01T11:00:00Z",
+      totalCostUSD: 1.0,
+    },
+  ];
+  assert.equal(claudeReport([{ events }]).reportedCostUsd, 2.5);
+  // Without timestamps the largest cumulative value wins.
+  const untimed = [
+    msg("m1"),
+    { type: "cost-state", sessionId: "s1", totalCostUSD: 2.5 },
+    { type: "cost-state", sessionId: "s1", totalCostUSD: 1.0 },
+  ];
+  assert.equal(claudeReport([{ events: untimed }]).reportedCostUsd, 2.5);
+});
+
+test("reports no change when two periods are identical", () => {
+  const r = claudeReport([{ events: [msg("m1"), msg("m2")] }]);
+  const c = compareReports(r, r);
+  assert.match(c.verdict, /No meaningful change/);
+  assert.ok(c.rows.every((row) => row.better === null));
+});

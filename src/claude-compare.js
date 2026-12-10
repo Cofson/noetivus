@@ -33,6 +33,14 @@ function metrics(r) {
   };
 }
 
+// Reports before schema version 3 counted base64 image data as tool output
+// bytes. The tool rows tell which method was used: text-only rows carry an
+// images field. Version 2 reports exist with both methods.
+export function textOnlyToolOutput(r) {
+  const tools = r.tools ?? [];
+  return tools.length === 0 || tools.every((t) => "images" in t);
+}
+
 function check(r, label) {
   if (r?.kind !== "noetivus-claude-report" || !r.totals || !r.costUsd)
     throw Error(label + " is not a claude-report file");
@@ -43,6 +51,9 @@ export function compareReports(before, after) {
   check(after, "Second file");
   const a = metrics(before);
   const b = metrics(after);
+  const TOOL = "Tool output KB per tool call";
+  const sameMethod = textOnlyToolOutput(before) === textOnlyToolOutput(after);
+  if (!sameMethod) a[TOOL] = b[TOOL] = null;
   const rows = Object.keys(a).map((metric) => {
     const x = a[metric];
     const y = b[metric];
@@ -53,10 +64,19 @@ export function compareReports(before, after) {
       before: x,
       after: y,
       change,
-      better: change == null ? null : change < 0,
+      // Changes under half a percent count as unchanged.
+      better: change == null || Math.abs(change) < 0.005 ? null : change < 0,
     };
   });
   const warnings = [];
+  if (!sameMethod)
+    warnings.push(
+      "The two reports measure tool output differently (one counts screenshots as output bytes, one counts text only), so tool output is not compared. Re-run the older report with the current version to compare it.",
+    );
+  if ((before.version ?? 1) !== (after.version ?? 1))
+    warnings.push(
+      `Reports come from different report versions (${before.version ?? 1} and ${after.version ?? 1}); where possible, regenerate both with the same version.`,
+    );
   if (before.pricing?.asOf !== after.pricing?.asOf)
     warnings.push(
       `Reports use different price tables (${before.pricing?.asOf} vs ${after.pricing?.asOf}); cost changes may reflect prices, not usage.`,
@@ -77,7 +97,9 @@ export function compareReports(before, after) {
     ? "Lower cost per session and per message in the second period."
     : unit.every((r) => r.better === false)
       ? "Higher cost per session and per message in the second period."
-      : "Mixed: cost per session and per message moved in different directions.";
+      : unit.every((r) => r.better === null)
+        ? "No meaningful change in cost per session or per message."
+        : "Mixed: cost per session and per message moved in different directions, or only one of them changed.";
   const ids = (r) => new Set((r.recommendations ?? []).map((x) => x.id));
   const was = ids(before);
   const now = ids(after);
