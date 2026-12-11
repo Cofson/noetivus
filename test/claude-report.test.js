@@ -206,3 +206,67 @@ test("tolerates corrupt lines", () => {
   assert.equal(events.length, 1);
   assert.equal(skipped, 2);
 });
+
+test("compacted streaming input gives the same report and keeps no content", async () => {
+  const { compactEvent, readJsonlFile } =
+    await import("../src/claude-report.js");
+  const { writeFileSync, mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const png = {
+    type: "image",
+    source: { type: "base64", data: "A".repeat(5000) },
+  };
+  const events = [
+    {
+      ...base,
+      type: "user",
+      timestamp: "2026-12-01T09:00:00Z",
+      message: { role: "user", content: "secret prompt" },
+    },
+    assistant(
+      "m1",
+      [
+        { type: "text", text: "secret answer" },
+        use("t1", "Write", { file_path: "/a", content: "SECRET FILE" }),
+      ],
+      u,
+    ),
+    result("t1", [png, { type: "text", text: "done" }]),
+    {
+      type: "system",
+      subtype: "compact_boundary",
+      sessionId: "session-1",
+      timestamp: "2026-12-01T10:00:02Z",
+    },
+    { type: "system", subtype: "other", content: "noise" },
+    {
+      type: "cost-state",
+      sessionId: "session-1",
+      timestamp: "2026-12-01T10:00:03Z",
+      totalCostUSD: 0.4,
+    },
+  ];
+  const dir = mkdtempSync(join(tmpdir(), "nv-"));
+  const file = join(dir, "s.jsonl");
+  writeFileSync(
+    file,
+    events.map((e) => JSON.stringify(e)).join("\r\n") + "\r\n{broken\n",
+  );
+  const streamed = await readJsonlFile(file);
+  assert.equal(streamed.skipped, 1);
+  const text = JSON.stringify(streamed.events);
+  for (const secret of [
+    "secret prompt",
+    "secret answer",
+    "SECRET FILE",
+    "AAAA",
+    "noise",
+  ])
+    assert.equal(text.includes(secret), false, secret);
+  assert.deepEqual(
+    claudeReport([{ events: streamed.events }]),
+    claudeReport([{ events }]),
+  );
+  assert.equal(compactEvent({ type: "progress" }), null);
+});

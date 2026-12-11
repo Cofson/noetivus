@@ -28,6 +28,15 @@
   screenshot recommendation.
 - claude-report: tool-output recommendation and signal require real volume
   (200 KB of text in total or a 100 KB single result), not only a large share.
+- claude-report reads transcripts as a stream and keeps only what the report
+  needs: 1.1 GB of transcripts now take about 200 MB of memory instead of
+  1.9 GB, and files larger than the maximum string size no longer fail.
+- claude-report runs on Node 18 and 20 as well as 22.
+- claude-report --merge: team report from several developers' files, with
+  per-member rows and per-member cost checks (opposite gaps no longer cancel).
+- npm run bundle: single-file build (dist/noetivus-report.mjs, no
+  dependencies) for developers without repository access. PILOT.md describes
+  a three-week team pilot.
 - claude-report compaction estimate: compaction requests are not logged with
   usage in transcripts. Each compaction marker is estimated as one uncached
   read of the context before it; the cost check shows our estimate with and

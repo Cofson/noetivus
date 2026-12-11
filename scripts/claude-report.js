@@ -7,11 +7,13 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { claudeReport, parseJsonl } from "../src/claude-report.js";
+import { claudeReport, readJsonlFile } from "../src/claude-report.js";
 import { CLAUDE_PRICES } from "../src/claude-pricing.js";
 import { compareReports } from "../src/claude-compare.js";
+import { mergeReports } from "../src/claude-merge.js";
+import { basename } from "node:path";
 
-const usage = `Usage: node scripts/claude-report.js [PATH ...] [options]
+const usage = `Usage: node ${basename(process.argv[1] ?? "claude-report.js")} [PATH ...] [options]
 
 Reads Claude Code session transcripts and prints a token and cost report.
 Default PATH: $CLAUDE_CONFIG_DIR/projects, ~/.claude/projects and
@@ -26,6 +28,9 @@ Options:
   --prices FILE   Override built-in prices (same shape as src/claude-pricing.js)
   --compare BEFORE.json AFTER.json
                   Compare two --share files (before and after a change)
+  --merge FILE.json ...
+                  Combine several developers' --share files into one team
+                  report (file names become member labels)
   --help`;
 
 const args = process.argv.slice(2);
@@ -46,7 +51,12 @@ for (let i = 0; i < args.length; i++) {
   else if (a === "--json") opt.json = true;
   else if (a === "--prices") opt.prices = next();
   else if (a === "--compare") opt.compare = [next(), next()];
-  else if (a.startsWith("--"))
+  else if (a === "--merge") {
+    opt.merge = [];
+    while (i + 1 < args.length && !args[i + 1].startsWith("--"))
+      opt.merge.push(args[++i]);
+    if (!opt.merge.length) throw Error("--merge needs at least one file");
+  } else if (a.startsWith("--"))
     throw Error("Unknown option " + a + "\n\n" + usage);
   else opt.paths.push(a);
 }
@@ -106,52 +116,61 @@ const since = opt.all
     new Date(Date.now() - opt.days * 864e5).toISOString().slice(0, 10));
 const sinceMs = since ? Date.parse(since) : 0;
 
-const roots = opt.paths.length
-  ? opt.paths.map((p) => resolve(p))
-  : [
-      process.env.CLAUDE_CONFIG_DIR &&
-        join(process.env.CLAUDE_CONFIG_DIR, "projects"),
-      join(homedir(), ".claude", "projects"),
-      join(homedir(), ".config", "claude", "projects"),
-    ].filter((p, i, all) => p && existsSync(p) && all.indexOf(p) === i);
-if (!roots.length) {
-  console.error(
-    "No Claude Code transcripts found. Pass the projects folder as an argument.",
-  );
-  process.exit(1);
-}
-
-function* jsonlFiles(path) {
-  const st = statSync(path);
-  if (st.isFile()) {
-    if (path.endsWith(".jsonl")) yield { path, mtime: st.mtimeMs };
-    return;
-  }
-  for (const e of readdirSync(path, { withFileTypes: true })) {
-    if (e.isSymbolicLink()) continue;
-    yield* jsonlFiles(join(path, e.name));
-  }
-}
-
-const files = [];
-let skipped = 0,
+let report,
   scanned = 0;
-for (const root of roots)
-  for (const f of jsonlFiles(root)) {
-    // A file not modified since the window start cannot hold newer messages.
-    if (f.mtime < sinceMs) continue;
-    scanned++;
-    const parsed = parseJsonl(readFileSync(f.path, "utf8"));
-    skipped += parsed.skipped;
-    files.push({ events: parsed.events });
+if (opt.merge) {
+  const load = (f) => JSON.parse(readFileSync(f, "utf8"));
+  report = mergeReports(
+    opt.merge.map(load),
+    opt.merge.map((f) => basename(f).replace(/\.json$/i, "")),
+  );
+} else {
+  const roots = opt.paths.length
+    ? opt.paths.map((p) => resolve(p))
+    : [
+        process.env.CLAUDE_CONFIG_DIR &&
+          join(process.env.CLAUDE_CONFIG_DIR, "projects"),
+        join(homedir(), ".claude", "projects"),
+        join(homedir(), ".config", "claude", "projects"),
+      ].filter((p, i, all) => p && existsSync(p) && all.indexOf(p) === i);
+  if (!roots.length) {
+    console.error(
+      "No Claude Code transcripts found. Pass the projects folder as an argument.",
+    );
+    process.exit(1);
   }
 
-const prices = opt.prices
-  ? { ...CLAUDE_PRICES, ...JSON.parse(readFileSync(opt.prices, "utf8")) }
-  : CLAUDE_PRICES;
-const report = claudeReport(files, { since, prices });
-report.totals.filesScanned = scanned;
-report.totals.unreadableLines = skipped;
+  function* jsonlFiles(path) {
+    const st = statSync(path);
+    if (st.isFile()) {
+      if (path.endsWith(".jsonl")) yield { path, mtime: st.mtimeMs };
+      return;
+    }
+    for (const e of readdirSync(path, { withFileTypes: true })) {
+      if (e.isSymbolicLink()) continue;
+      yield* jsonlFiles(join(path, e.name));
+    }
+  }
+
+  const files = [];
+  let skipped = 0;
+  for (const root of roots)
+    for (const f of jsonlFiles(root)) {
+      // A file not modified since the window start cannot hold newer messages.
+      if (f.mtime < sinceMs) continue;
+      scanned++;
+      const parsed = await readJsonlFile(f.path);
+      skipped += parsed.skipped;
+      files.push({ events: parsed.events });
+    }
+
+  const prices = opt.prices
+    ? { ...CLAUDE_PRICES, ...JSON.parse(readFileSync(opt.prices, "utf8")) }
+    : CLAUDE_PRICES;
+  report = claudeReport(files, { since, prices });
+  report.totals.filesScanned = scanned;
+  report.totals.unreadableLines = skipped;
+}
 
 if (opt.share) writeFileSync(opt.share, JSON.stringify(report, null, 2) + "\n");
 if (opt.json) {
@@ -177,11 +196,11 @@ const kb = (v) => (v / 1024).toFixed(0) + " KB";
 const t = report.totals;
 const out = [];
 out.push(
-  `Claude Code report ${since ? "since " + since : "(all time)"} · prices as of ${report.pricing.asOf}`,
+  `Claude Code ${report.team ? `team report (${report.team.members} members)` : "report"} ${report.window?.since ? "since " + report.window.since : "(all time)"} · prices as of ${report.pricing.asOf}`,
   `${num(t.sessions)} sessions · ${num(t.messages)} API messages · ${num(t.toolCalls)} tool calls · ${t.filesScanned} files`,
   "",
   `Estimated cost (API list price): ${usd(report.costUsd.total)}`,
-  ...(report.reportedCostUsd != null
+  ...(report.reportedCostUsd != null && !report.team
     ? [
         `Claude Code's own estimate for the same ${t.sessions - t.partialSessions} whole sessions: ${usd(report.reportedCostUsd)} (ours ${usd(report.reportedComparableUsd)}, difference ${(((report.reportedComparableUsd - report.reportedCostUsd) / report.reportedCostUsd) * 100).toFixed(1)}%)`,
       ]
@@ -217,10 +236,20 @@ if (report.subagents.messages)
   out.push(
     `Subagents: ${num(report.subagents.messages)} msgs · ${usd(report.subagents.costUsd)}`,
   );
+if (report.members) {
+  out.push("", "Members:");
+  for (const m of report.members)
+    out.push(
+      `  ${m.member.padEnd(16)} ${num(m.sessions).padStart(4)} sessions  ${num(m.messages).padStart(7)} msgs  ${usd(m.costUsd).padStart(9)}  ${pct(m.share)}  idle re-cache up to ${usd(m.idleRebuildAvoidableUsd)}` +
+        (m.costCheckPct == null
+          ? ""
+          : `  vs Claude Code ${(m.costCheckPct > 0 ? "+" : "") + m.costCheckPct.toFixed(1)}%`),
+    );
+}
 out.push("", "Most expensive sessions:");
 for (const s of report.topSessions)
   out.push(
-    `  ${s.id}  ${s.date ?? "          "}  ${num(s.messages).padStart(5)} msgs  ${num(s.toolCalls).padStart(5)} tools  ${usd(s.costUsd)}`,
+    `  ${s.member ? s.member.padEnd(12) + " " : ""}${s.id}  ${s.date ?? "          "}  ${num(s.messages).padStart(5)} msgs  ${num(s.toolCalls).padStart(5)} tools  ${usd(s.costUsd)}`,
   );
 if (report.reconciliation?.length) {
   const rows = report.reconciliation;
@@ -231,7 +260,7 @@ if (report.reconciliation?.length) {
   );
   for (const r of rows.slice(0, 5))
     out.push(
-      `  ${r.id}  ours ${usd(r.oursUsd).padStart(8)}` +
+      `  ${r.member ? r.member.padEnd(12) + " " : ""}${r.id}  ours ${usd(r.oursUsd).padStart(8)}` +
         (r.compactionEstUsd
           ? ` (+${usd(r.compactionEstUsd)} est. for ${r.compactions} compactions = ${usd(r.oursWithCompactionsUsd)}, ${(r.diffWithCompactionsPct > 0 ? "+" : "") + r.diffWithCompactionsPct.toFixed(1)}%)`
           : "") +
@@ -272,6 +301,7 @@ if (t.apiErrors || t.unreadableLines)
     "",
     `Skipped: ${t.apiErrors} error messages, ${t.unreadableLines} unreadable lines.`,
   );
+for (const w of report.warnings ?? []) out.push("", "Warning: " + w);
 out.push("", report.note);
 if (opt.share) out.push(`Anonymized report written to ${opt.share}.`);
 console.log(out.join("\n"));

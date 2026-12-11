@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { createInterface } from "node:readline";
 import {
   CLAUDE_PRICES,
   PRICING_AS_OF,
@@ -46,6 +48,13 @@ export function resultSize(content) {
   const size = { textBytes: 0, images: 0, imageBytes: 0 };
   const walk = (c) => {
     if (c == null) return;
+    // Already measured by compactEvent().
+    if (c.__size) {
+      size.textBytes += c.__size.textBytes;
+      size.images += c.__size.images;
+      size.imageBytes += c.__size.imageBytes;
+      return;
+    }
     if (typeof c === "string") size.textBytes += Buffer.byteLength(c);
     else if (Array.isArray(c)) c.forEach(walk);
     else if (c.type === "text" && typeof c.text === "string")
@@ -57,6 +66,79 @@ export function resultSize(content) {
   };
   walk(content);
   return size;
+}
+
+// Keep only what claudeReport() reads: no prompts, responses, tool inputs
+// beyond file paths and ranges, or tool output beyond its measured size.
+// Large histories then fit in memory, and nothing sensitive is retained.
+const INPUT_KEYS = ["file_path", "notebook_path", "offset", "limit"];
+export function compactEvent(e) {
+  if (!e || typeof e !== "object") return null;
+  const base = {
+    type: e.type,
+    sessionId: e.sessionId ?? e.session_id,
+    timestamp: e.timestamp,
+  };
+  if (e.type === "cost-state") return { ...base, totalCostUSD: e.totalCostUSD };
+  if (e.type === "system")
+    return e.subtype === "compact_boundary"
+      ? { ...base, subtype: e.subtype }
+      : null;
+  if (e.type !== "assistant" && e.type !== "user") return null;
+  const out = {
+    ...base,
+    cwd: e.cwd,
+    isSidechain: e.isSidechain,
+    isApiErrorMessage: e.isApiErrorMessage,
+    isCompactSummary: e.isCompactSummary,
+  };
+  const m = e.message;
+  if (m && typeof m === "object") {
+    const content = [];
+    for (const c of Array.isArray(m.content) ? m.content : []) {
+      if (c?.type === "tool_use") {
+        const input = {};
+        for (const k of INPUT_KEYS)
+          if (c.input?.[k] != null) input[k] = c.input[k];
+        content.push({ type: "tool_use", id: c.id, name: c.name, input });
+      } else if (c?.type === "tool_result")
+        content.push({
+          type: "tool_result",
+          tool_use_id: c.tool_use_id,
+          content: { __size: resultSize(c.content) },
+        });
+    }
+    out.message = { id: m.id, model: m.model, usage: m.usage, content };
+  }
+  return out;
+}
+
+// Stream a transcript line by line, compacting as it goes. Handles files
+// larger than the maximum string length and very long single lines.
+export async function readJsonlFile(path) {
+  const events = [];
+  let skipped = 0;
+  const lines = createInterface({
+    input: createReadStream(path, { encoding: "utf8" }),
+    crlfDelay: Infinity,
+  });
+  for await (const line of lines) {
+    if (!line.trim()) continue;
+    let e;
+    try {
+      e = JSON.parse(line);
+    } catch {
+      skipped++;
+      continue;
+    }
+    if (!e || typeof e !== "object") {
+      skipped++;
+      continue;
+    }
+    const c = compactEvent(e);
+    if (c) events.push(c);
+  }
+  return { events, skipped };
 }
 
 function failed(e) {
