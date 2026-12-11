@@ -28,6 +28,12 @@
   screenshot recommendation.
 - claude-report: tool-output recommendation and signal require real volume
   (200 KB of text in total or a 100 KB single result), not only a large share.
+- claude-report compaction estimate: compaction requests are not logged with
+  usage in transcripts. Each compaction marker is estimated as one uncached
+  read of the context before it; the cost check shows our estimate with and
+  without it. On one tester's data this closed most of a 16.6% gap.
+- Idle-rebuild advice now leads with starting a new session after long breaks
+  and reports a smaller figure for /compact, net of the compaction request.
 - claude-report reconciliation: per whole session, our estimate next to
   Claude Code's own, with transcript files, compaction markers and detected
   restarts of Claude Code's cost counter (a resumed process starts again from

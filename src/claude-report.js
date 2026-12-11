@@ -111,7 +111,12 @@ export function claudeReport(
   const diag = new Map(); // session -> { files, costStates, compactions }
   const diagFor = (session) => {
     if (!diag.has(session))
-      diag.set(session, { files: new Set(), costStates: [], compactions: 0 });
+      diag.set(session, {
+        files: new Set(),
+        costStates: [],
+        compactions: 0,
+        compactionTimes: [],
+      });
     return diag.get(session);
   };
 
@@ -124,8 +129,10 @@ export function claudeReport(
         session &&
         ((e.type === "system" && e.subtype === "compact_boundary") ||
           e.isCompactSummary === true)
-      )
+      ) {
         diagFor(session).compactions++;
+        diagFor(session).compactionTimes.push(Date.parse(e.timestamp));
+      }
       if (
         e.type === "cost-state" &&
         session &&
@@ -272,7 +279,20 @@ export function claudeReport(
   // session's first request. After an idle gap longer than the cache lifetime
   // the rebuild is caused by the pause; the avoidable part is the difference
   // between the write price and the read price of the same tokens.
+  // Compaction is a separate request that is not logged with usage in the
+  // transcript. Estimate it as one uncached read of the context it compacted
+  // (the prompt of the last request before the marker), at that model's base
+  // input price. Matched one tester's data closely; still an estimate.
+  const fullRead = (m) =>
+    messageCost(
+      m.model,
+      { input_tokens: m.prompt, inference_geo: m.raw.inference_geo },
+      prices,
+    )?.total ?? 0;
   const rebuilds = {
+    // If the user ran /compact before each break instead of starting fresh:
+    // savings net of the compaction request itself.
+    netIfCompactUsd: 0,
     count: 0,
     afterIdle: 0,
     oneHourCache: 0,
@@ -306,12 +326,30 @@ export function claudeReport(
           },
           prices,
         );
-        rebuilds.avoidableUsd += Math.max(
-          0,
-          m.cost.usd.cacheWrite - (asRead?.total ?? 0),
-        );
+        const avoid = Math.max(0, m.cost.usd.cacheWrite - (asRead?.total ?? 0));
+        rebuilds.avoidableUsd += avoid;
+        rebuilds.netIfCompactUsd += Math.max(0, avoid - fullRead(list[i - 1]));
       }
     }
+  }
+
+  const compactionUsd = new Map(); // session -> estimated USD
+  const compactions = { count: 0, estimated: 0, estimatedUsd: 0 };
+  for (const [session, d] of diag) {
+    if (!d.compactions || !bySession.has(session)) continue;
+    const list = perSession.get(session) ?? [];
+    let usdSum = 0;
+    for (const t of d.compactionTimes) {
+      compactions.count++;
+      const before = Number.isFinite(t)
+        ? list.filter((m) => Date.parse(m.time) <= t).at(-1)
+        : null;
+      if (!before) continue;
+      compactions.estimated++;
+      usdSum += fullRead(before);
+    }
+    compactions.estimatedUsd += usdSum;
+    compactionUsd.set(session, usdSum);
   }
 
   // What-if: the same token usage priced on a cheaper model. An upper bound on
@@ -337,6 +375,7 @@ export function claudeReport(
       over150k: prompts.filter((v) => v > 150000).length,
     },
     cacheRebuilds: rebuilds,
+    compactions,
     premiumModel: {
       mainMessages: premiumMain.length,
       mainCostUsd: premiumMain.reduce((a, m) => a + m.cost.total, 0),
@@ -442,6 +481,8 @@ export function claudeReport(
         }
       }
       const ours = bySession.get(sessionId).costUsd;
+      const compactUsd = compactionUsd.get(sessionId) ?? 0;
+      const withCompactions = ours + compactUsd;
       return {
         id: short(sessionId),
         oursUsd: ours,
@@ -452,6 +493,12 @@ export function claudeReport(
         files: d.files.size,
         costStates: d.costStates.length,
         compactions: d.compactions,
+        // Our estimate plus estimated compaction requests (not in transcripts).
+        compactionEstUsd: compactUsd,
+        oursWithCompactionsUsd: withCompactions,
+        diffWithCompactionsPct: rep.usd
+          ? ((withCompactions - rep.usd) / rep.usd) * 100
+          : null,
         messages: bySession.get(sessionId).messages,
       };
     })
