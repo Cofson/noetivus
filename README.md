@@ -1,34 +1,114 @@
-# Noetivus — Private Beta
+# Noetivus
 
-Intelligence, continuously refined.
+Find out where your Claude Code tokens and money go, get concrete changes to
+try, and measure whether they helped.
 
-Noetivus measures how efficiently AI models and coding agents turn tokens into
-verified results, and tests whether deterministic context selection can reduce
-that cost without losing quality. This private beta is for controlled
-evaluation, not a commercial or production-ready service. Development is
-feature-frozen pending independent review.
+Noetivus reads the session transcripts Claude Code already keeps on your
+machine. It calls no model, makes no network requests and changes nothing. It
+prints a report and can write an anonymized JSON file that is safe to share:
+no prompts, responses, file paths, file contents, commands or project names.
 
-## Current evidence (summary)
+```sh
+git clone https://github.com/Cofson/noetivus.git
+cd noetivus
+node scripts/claude-report.js --days 30
+```
 
-Full tables, caveats and aggregate JSON: [benchmark evidence](docs/benchmark-results.md).
+Node.js 18 or newer. No install step: the report has no dependencies.
 
-| Pilot (local Ollama, small and partly synthetic) | Token change | Quality |
+## What it shows
+
+- **Cost at API list prices** by model, cache type, tool and session, with
+  Anthropic's per-model prices built in (5-minute and 1-hour cache writes,
+  Haiku 5.5 long-prompt pricing, fast mode, US-only inference).
+- **Share of tokens vs share of cost.** Cache reads are usually most of the
+  tokens but a small part of the cost; cache writes and output are what you
+  pay for.
+- **Recommendations** with the evidence behind them, a confidence level and an
+  upper bound on what each could save: re-caching large sessions after
+  breaks, oversized contexts, large tool output, screenshots in context,
+  model choice for routine work and for subagents.
+- **A cost check** against Claude Code's own recorded estimate, per session,
+  including an estimate for compaction requests that transcripts do not log.
+
+On Pro, Max, Team or Enterprise seats the dollar figures are API-equivalent:
+savings show up as quota that lasts longer. On the Claude API, Bedrock or
+Google Cloud they are the bill.
+
+## Measure a change
+
+```sh
+node scripts/claude-report.js --days 30 --share before.json
+# work for a week or two with one recommended change
+node scripts/claude-report.js --days 14 --share after.json
+node scripts/claude-report.js --compare before.json after.json
+```
+
+The comparison normalizes per session, message and tool call, shows which
+recommendations are no longer flagged, and warns about small samples and
+different report versions. Lower cost only counts if the work still got done.
+
+## Teams
+
+Each developer sends their `--share` file; one person merges them:
+
+```sh
+node scripts/claude-report.js --merge dev-*.json --share team.json
+```
+
+The team report has per-member rows and per-member cost checks, and works
+with `--compare`. [PILOT.md](PILOT.md) describes a three-week team pilot,
+including a privacy section for a security review. For developers who should
+not clone the repository, `npm run bundle` builds one dependency-free file,
+`dist/noetivus-report.mjs`.
+
+## Early results
+
+In early tests with three developers, re-caching large sessions after breaks
+of more than an hour was the largest avoidable item for all three (18% to 43%
+of their cost, as an upper bound). After accounting for compaction, the
+estimate came within a few percent of Claude Code's own figure for two of
+them; one gap is not yet explained. No before/after comparison has been
+completed yet, so no savings are claimed.
+
+## Limits
+
+- Costs are estimates at Anthropic's published list prices (the date is in
+  every report). Negotiated discounts and partner-cloud prices are not applied.
+- The transcript format is not documented by Anthropic and can change between
+  Claude Code versions.
+- Savings in recommendations are upper bounds. Only a before/after comparison
+  shows what changed, and different work in the two periods can explain part
+  of any difference.
+
+See [LIMITATIONS.md](LIMITATIONS.md) for the full list and
+[TESTERS.md](TESTERS.md) for the tester flow.
+
+## Research: context selection
+
+Noetivus started as an experiment in deterministic context selection: can
+sending a model fewer, better-chosen files cut tokens without losing quality?
+Small local pilots on Ollama, partly with synthetic tasks:
+
+| Pilot | Token change | Quality |
 | --- | ---: | --- |
 | Comprehension holdout, 3 models, 10 tasks × 2 repeats each | −49.70% | 60/60 both arms |
 | Functional pilot, 3 models, pooled repeated runs | −53.29% | 28/48 → 36/48, **2 regressions** |
 | Shipping follow-up (`functional-shipping-v2`) | **+22.98%** | 2/2 both arms |
 
-What this shows: context selection can remove tokens in controlled tasks with
-injected distractor files. What it does not show: savings on representative
-tasks, savings in paid multi-step agent loops (Claude Code, Codex), or cost
-savings once prompt caching is priced in. In the shipping follow-up the
-candidate used more tokens than the baseline, so the pilot savings did not
-carry over to that run. Raw pilot reports are private; the table matches the
-aggregates in [docs/evidence](docs/evidence/pilot-aggregates.json).
+Selection removed tokens in controlled tasks with injected distractor files.
+It is not shown to save on representative tasks, in paid multi-step agent
+loops, or once prompt caching is priced in; in the shipping follow-up the
+candidate used more tokens than the baseline. Full tables and caveats:
+[benchmark evidence](docs/benchmark-results.md), aggregates in
+[docs/evidence](docs/evidence/pilot-aggregates.json).
 
-## Quick start
+<details>
+<summary>Experimental server and research tools</summary>
 
-Node.js 22.13+.
+The repository also contains an experimental single-process server (SQLite,
+dashboard, completed-event adapters) and the benchmark tooling behind the
+research above. Node.js 22.13+.
 
 ```sh
 npm ci --ignore-scripts
@@ -37,58 +117,27 @@ node src/server.js provision acme
 npm start
 ```
 
-Open http://127.0.0.1:3000 and enter the generated organization key. Keep it
-private. Submit normalized summaries with `POST /v1/runs` (see
-`example-run.json`) or `POST /v1/events`. `GET /v1/profiles`, `/v1/analytics`,
-`/v1/analytics/projects` and `/v1/models` require the organization bearer key.
-`/ready` checks database readiness.
-
-## Main entrypoints
+Open http://127.0.0.1:3000 and enter the generated organization key. Submit
+normalized summaries with `POST /v1/runs` (see `example-run.json`) or
+`POST /v1/events`. Verification is caller-attested. Never submit raw prompts or
+confidential identifiers. Docker: `docker compose up -d` binds to loopback; do
+not expose it publicly.
 
 | Purpose | Command |
 | --- | --- |
-| Claude Code token and cost report with recommendations (testers start here, see [TESTERS.md](TESTERS.md)) | `node scripts/claude-report.js --days 30 --share report.json` |
-| Compare two periods (before and after a change) | `node scripts/claude-report.js --compare before.json after.json` |
-| Team report from several developers' files (see [PILOT.md](PILOT.md)) | `node scripts/claude-report.js --merge dev-*.json --share team.json` |
-| Single-file build for developers without repository access (Node 18+) | `npm run bundle` → `dist/noetivus-report.mjs` |
 | Paired functional experiment | `NOETIVUS_ALLOW_DOCKER=1 node scripts/experiment.js DATASET MODEL file` |
 | Comprehension experiment | `node scripts/benchmark-repeat.js DATASET MODEL` |
-| Agent session observability | `node scripts/observe-session.js claude-code\|claude-transcript\|codex SESSION.jsonl RATES.json` |
-| Cache-aware cost of one terminal event | `node scripts/session-cost.js EVENT.json RATES.json` |
+| Single-session observability | `node scripts/observe-session.js claude-code\|claude-transcript\|codex SESSION.jsonl RATES.json` |
 | Sandbox smoke test | `node scripts/check-sandbox.js` |
 | Static module reachability | `node scripts/review-reachability.js` |
 
-Collect completed agent events by piping JSONL into `npm run collect` with
-`NOETIVUS_KEY` and `NOETIVUS_META` set (see [adapters](docs/adapters.md)).
-Verification is caller-attested: the server does not independently verify
-submitted outcomes. Never submit raw prompts or confidential identifiers.
+Documentation: [review baseline](docs/REVIEW.md),
+[architecture](docs/architecture.md), [validation runbook](docs/validation-runbook.md),
+[adapters](docs/adapters.md), [historical notes](docs/history/README.md).
 
-Model discovery is opt-in: set `DISCOVERY_ORG` (and optionally `OLLAMA_URL`,
-`DISCOVERY_INTERVAL_MS`) before starting the server.
+</details>
 
-## Local container
+## License
 
-```sh
-docker compose build
-docker compose run --rm noetivus node src/server.js provision acme
-docker compose up -d
-```
-
-Compose binds to loopback and stores SQLite in a named volume. Do not expose it
-publicly. Remote pilots require TLS and access controls.
-
-## Documentation
-
-- [Review baseline](docs/REVIEW.md) and [reviewer handoff](docs/reviewer-handoff.md)
-- [Validation runbook](docs/validation-runbook.md) and [final validation gates](docs/final-validation-checklist.md)
-- [Architecture](docs/architecture.md), [functional runtime](docs/functional-runtime.md), [functional policy](docs/functional-policy.md)
-- [Private beta onboarding](docs/private-beta.md)
-- [LIMITATIONS.md](LIMITATIONS.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md)
-- [Historical development notes](docs/history/README.md): numbered beta and RC notes, kept as a record only
-
-## Scope
-
-One Node process, SQLite, a simple dashboard, completed-event adapters, opt-in
-discovery, a paired benchmark runner and offline session observability. Not
-included: automatic strategy deployment, agent-loop optimization, SSO, public
-hosting, independent security review.
+[Apache License 2.0](LICENSE). See also [SECURITY.md](SECURITY.md),
+[CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
