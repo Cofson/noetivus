@@ -222,6 +222,25 @@ for (const s of report.topSessions)
   out.push(
     `  ${s.id}  ${s.date ?? "          "}  ${num(s.messages).padStart(5)} msgs  ${num(s.toolCalls).padStart(5)} tools  ${usd(s.costUsd)}`,
   );
+if (report.reconciliation?.length) {
+  const rows = report.reconciliation;
+  const resetSessions = rows.filter((r) => r.resets > 0).length;
+  out.push(
+    "",
+    "Cost check against Claude Code's own estimate (whole sessions, largest gaps first):",
+  );
+  for (const r of rows.slice(0, 5))
+    out.push(
+      `  ${r.id}  ours ${usd(r.oursUsd).padStart(8)}  Claude Code ${usd(r.reportedUsd).padStart(8)}  ` +
+        `${r.diffPct == null ? "" : (r.diffPct > 0 ? "+" : "") + r.diffPct.toFixed(1) + "%"}` +
+        `  files ${r.files}  restarts ${r.resets ?? "?"}  compactions ${r.compactions}`,
+    );
+  if (resetSessions)
+    out.push(
+      `  ${resetSessions} session(s) were resumed in a new process; Claude Code's figure then covers only the last run.`,
+    );
+}
+
 if (report.recommendations.length) {
   out.push(
     "",

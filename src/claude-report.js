@@ -107,9 +107,25 @@ export function claudeReport(
   let apiErrors = 0,
     order = 0;
 
-  for (const { events } of files) {
+  // Per-session facts for reconciling our estimate with Claude Code's own.
+  const diag = new Map(); // session -> { files, costStates, compactions }
+  const diagFor = (session) => {
+    if (!diag.has(session))
+      diag.set(session, { files: new Set(), costStates: [], compactions: 0 });
+    return diag.get(session);
+  };
+
+  for (const [fileIndex, { events }] of files.entries()) {
     for (const e of events) {
       const session = e.sessionId ?? e.session_id ?? null;
+      if (session) diagFor(session).files.add(fileIndex);
+      // Best effort: compaction markers written by recent Claude Code versions.
+      if (
+        session &&
+        ((e.type === "system" && e.subtype === "compact_boundary") ||
+          e.isCompactSummary === true)
+      )
+        diagFor(session).compactions++;
       if (
         e.type === "cost-state" &&
         session &&
@@ -126,6 +142,7 @@ export function claudeReport(
             ? t > prev.t
             : e.totalCostUSD > prev.usd);
         if (later) reportedCost.set(session, { usd: e.totalCostUSD, t });
+        diagFor(session).costStates.push({ usd: e.totalCostUSD, t });
       }
       if (!["assistant", "user"].includes(e.type)) continue;
       if (!inWindow(e)) {
@@ -398,6 +415,52 @@ export function claudeReport(
     .filter(([s]) => whole.some(([w]) => w === s))
     .reduce((a, [, x]) => a + x.costUsd, 0);
 
+  // Reconciliation per whole session. Claude Code's figure is cumulative per
+  // running process; when it drops over time, a resumed process restarted it.
+  // segmentsUsd adds the last value of each such run.
+  const reconciliation = whole
+    .map(([sessionId, rep]) => {
+      const d = diag.get(sessionId) ?? {
+        files: new Set(),
+        costStates: [],
+        compactions: 0,
+      };
+      const timed = d.costStates
+        .filter((c) => Number.isFinite(c.t))
+        .sort((a, b) => a.t - b.t);
+      let segmentsUsd = null,
+        resets = null;
+      if (timed.length === d.costStates.length && timed.length) {
+        segmentsUsd = 0;
+        resets = 0;
+        for (let i = 0; i < timed.length; i++) {
+          const next = timed[i + 1];
+          if (!next || next.usd < timed[i].usd) {
+            segmentsUsd += timed[i].usd;
+            if (next) resets++;
+          }
+        }
+      }
+      const ours = bySession.get(sessionId).costUsd;
+      return {
+        id: short(sessionId),
+        oursUsd: ours,
+        reportedUsd: rep.usd,
+        diffPct: rep.usd ? ((ours - rep.usd) / rep.usd) * 100 : null,
+        segmentsUsd,
+        resets,
+        files: d.files.size,
+        costStates: d.costStates.length,
+        compactions: d.compactions,
+        messages: bySession.get(sessionId).messages,
+      };
+    })
+    .sort(
+      (a, b) =>
+        Math.abs(b.oursUsd - b.reportedUsd) -
+        Math.abs(a.oursUsd - a.reportedUsd),
+    );
+
   // Signals: heuristics that point at where to look. Not proof of waste.
   const signals = [];
   const pct = (x) => Math.round(x * 100) + "%";
@@ -461,6 +524,7 @@ export function claudeReport(
     // Claude Code's own estimate and ours for the same whole sessions.
     reportedCostUsd: whole.length ? reported : null,
     reportedComparableUsd: whole.length ? reportedScopeUsd : null,
+    reconciliation,
     tokenShare: shares(tokens),
     costShare,
     models: [...byModel.values()].sort((a, b) => b.costUsd - a.costUsd),
