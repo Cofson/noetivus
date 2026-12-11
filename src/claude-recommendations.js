@@ -58,13 +58,19 @@ export function recommend(report) {
           ? " These sessions use a 1-hour cache, so each rebuild followed a break of more than an hour."
           : ""),
       actions: [
-        `Before stepping away for more than ${hour ? "an hour" : "a few minutes"}, run /compact while the cache is still warm, so the next request rebuilds a short summary instead of the full context.`,
-        "After a long or overnight break, start a new session with a one-paragraph summary instead of resuming a very large one.",
+        "After a break of more than " +
+          (hour ? "an hour" : "a few minutes") +
+          ", start a new session with a short summary of where you were instead of resuming a very large one.",
+        "If you prefer to keep the session, run /compact before the break. Compaction is itself a request that re-reads the whole context once, so it saves less.",
       ],
       estimateUsd: rb.avoidableUsd,
-      estimateNote: `Up to ${usd(rb.avoidableUsd)}: the difference between cache-write and cache-read prices for those tokens.`,
+      estimateNote:
+        `Up to ${usd(rb.avoidableUsd)} by starting a new session after long breaks` +
+        (rb.netIfCompactUsd != null
+          ? `; about ${usd(rb.netIfCompactUsd)} by running /compact before each break, because the compaction request costs roughly one uncached read of the context (estimated: it is not logged in transcripts).`
+          : "."),
       caveat:
-        "Compaction drops detail; some breaks are unavoidable. The estimate assumes the cache would otherwise have been warm.",
+        "A new session loses detail that the summary does not carry. The estimate assumes the cache would otherwise have been warm.",
     });
   }
 

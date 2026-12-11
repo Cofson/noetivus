@@ -352,3 +352,74 @@ test("gives PowerShell-specific output advice", () => {
   );
   assert.match(rec.actions[0], /Select-Object/);
 });
+
+test("estimates compaction requests from the context they compacted", () => {
+  // Sonnet 5.5: a 250k-token context read uncached at $2/MTok = $0.50.
+  const usage = {
+    input_tokens: 10,
+    cache_read_input_tokens: 249990,
+    output_tokens: 100,
+  };
+  const events = [
+    msg("m1", { min: 0, model: "claude-sonnet-5-5", usage }),
+    {
+      type: "system",
+      subtype: "compact_boundary",
+      sessionId: "s1",
+      timestamp: at(1),
+    },
+    msg("m2", {
+      min: 2,
+      model: "claude-sonnet-5-5",
+      usage: { input_tokens: 10, output_tokens: 10 },
+    }),
+    {
+      type: "cost-state",
+      sessionId: "s1",
+      timestamp: at(3),
+      totalCostUSD: 0.6,
+    },
+  ];
+  const r = claudeReport([{ events }]);
+  assert.equal(r.analysis.compactions.count, 1);
+  assert.equal(r.analysis.compactions.estimated, 1);
+  assert.ok(Math.abs(r.analysis.compactions.estimatedUsd - 0.5) < 1e-9);
+  const row = r.reconciliation[0];
+  assert.ok(Math.abs(row.compactionEstUsd - 0.5) < 1e-9);
+  assert.ok(Math.abs(row.oursWithCompactionsUsd - (row.oursUsd + 0.5)) < 1e-9);
+  // Our raw estimate is far below Claude Code's; with compactions it is close.
+  assert.ok(Math.abs(row.diffWithCompactionsPct) < Math.abs(row.diffPct));
+});
+
+test("nets the cost of /compact out of idle-rebuild savings", () => {
+  const big = {
+    input_tokens: 10,
+    cache_read_input_tokens: 300000,
+    output_tokens: 100,
+  };
+  const rebuild = {
+    input_tokens: 10,
+    cache_creation_input_tokens: 300000,
+    cache_creation: { ephemeral_1h_input_tokens: 300000 },
+    output_tokens: 100,
+  };
+  const r = claudeReport([
+    {
+      events: [
+        msg("m1", { min: 0, model: "claude-sonnet-5-5", usage: big }),
+        msg("m2", { min: 120, model: "claude-sonnet-5-5", usage: rebuild }),
+      ],
+    },
+  ]);
+  const rb = r.analysis.cacheRebuilds;
+  // Sonnet 5.5: 1h write $4/MTok vs read $0.10 -> $1.17 avoidable on 300k;
+  // /compact first costs one uncached read of ~300k at $2/MTok -> ~$0.60.
+  assert.ok(Math.abs(rb.avoidableUsd - 0.3 * 3.9) < 1e-9);
+  assert.ok(rb.netIfCompactUsd < rb.avoidableUsd);
+  assert.ok(
+    Math.abs(rb.netIfCompactUsd - (0.3 * 3.9 - (300010 * 2) / 1e6)) < 1e-9,
+  );
+  const rec = r.recommendations.find((x) => x.id === "idle-cache-rebuild");
+  assert.match(rec.actions[0], /new session/);
+  assert.match(rec.estimateNote, /by running \/compact/);
+});

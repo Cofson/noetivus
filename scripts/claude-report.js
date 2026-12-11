@@ -231,7 +231,11 @@ if (report.reconciliation?.length) {
   );
   for (const r of rows.slice(0, 5))
     out.push(
-      `  ${r.id}  ours ${usd(r.oursUsd).padStart(8)}  Claude Code ${usd(r.reportedUsd).padStart(8)}  ` +
+      `  ${r.id}  ours ${usd(r.oursUsd).padStart(8)}` +
+        (r.compactionEstUsd
+          ? ` (+${usd(r.compactionEstUsd)} est. for ${r.compactions} compactions = ${usd(r.oursWithCompactionsUsd)}, ${(r.diffWithCompactionsPct > 0 ? "+" : "") + r.diffWithCompactionsPct.toFixed(1)}%)`
+          : "") +
+        `  Claude Code ${usd(r.reportedUsd).padStart(8)}  ` +
         `${r.diffPct == null ? "" : (r.diffPct > 0 ? "+" : "") + r.diffPct.toFixed(1) + "%"}` +
         `  files ${r.files}  restarts ${r.resets ?? "?"}  compactions ${r.compactions}`,
     );
