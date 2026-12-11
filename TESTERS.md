@@ -6,8 +6,11 @@ call any model and sends nothing anywhere.
 
 ## 1. Install
 
-You need Node.js 22 or newer (`node --version`) and access to this
+You need Node.js 18 or newer (`node --version`) and access to this
 repository. The report has no npm dependencies, so there is no install step.
+Without repository access, the maintainer can send you the single file
+`noetivus-report.mjs` instead: run it with `node noetivus-report.mjs` and the
+same options.
 
 ```sh
 git clone https://github.com/Cofson/noetivus.git

@@ -12,12 +12,14 @@
     "collect": "node scripts/collect.js",
     "benchmark": "node scripts/benchmark-ollama.js",
     "format": "prettier --write \"**/*.js\"",
-    "format:check": "prettier --check \"**/*.js\""
+    "format:check": "prettier --check \"**/*.js\"",
+    "bundle": "esbuild scripts/claude-report.js --bundle --platform=node --format=esm --target=node18 --outfile=dist/noetivus-report.mjs --legal-comments=none"
   },
   "dependencies": {
     "acorn": "8.15.0"
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "prettier": "3.10.2"
   }
 }

@@ -49,6 +49,8 @@ private. Submit normalized summaries with `POST /v1/runs` (see
 | --- | --- |
 | Claude Code token and cost report with recommendations (testers start here, see [TESTERS.md](TESTERS.md)) | `node scripts/claude-report.js --days 30 --share report.json` |
 | Compare two periods (before and after a change) | `node scripts/claude-report.js --compare before.json after.json` |
+| Team report from several developers' files (see [PILOT.md](PILOT.md)) | `node scripts/claude-report.js --merge dev-*.json --share team.json` |
+| Single-file build for developers without repository access (Node 18+) | `npm run bundle` → `dist/noetivus-report.mjs` |
 | Paired functional experiment | `NOETIVUS_ALLOW_DOCKER=1 node scripts/experiment.js DATASET MODEL file` |
 | Comprehension experiment | `node scripts/benchmark-repeat.js DATASET MODEL` |
 | Agent session observability | `node scripts/observe-session.js claude-code\|claude-transcript\|codex SESSION.jsonl RATES.json` |
