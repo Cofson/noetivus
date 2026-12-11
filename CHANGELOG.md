@@ -28,6 +28,8 @@
   screenshot recommendation.
 - claude-report: tool-output recommendation and signal require real volume
   (200 KB of text in total or a 100 KB single result), not only a large share.
+- Open source under the Apache License 2.0. README leads with the Claude Code
+  report; CONTRIBUTING and SECURITY rewritten for a public repository.
 - claude-report reads transcripts as a stream and keeps only what the report
   needs: 1.1 GB of transcripts now take about 200 MB of memory instead of
   1.9 GB, and files larger than the maximum string size no longer fail.

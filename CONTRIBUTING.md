@@ -1,18 +1,38 @@
 # Contributing
 
-Noetivus is an experimental private beta. Ask the maintainer for repository access. No public distribution license is granted by this document.
+Thanks for helping. Noetivus is licensed under the [Apache License 2.0](LICENSE);
+contributions are accepted under the same license.
 
 ## Getting started
 
-Use Node.js 24, npm, and optionally Ollama and Docker. Run npm ci --ignore-scripts, npm test, and npm audit --omit=dev. Read docs/architecture.md and docs/validation-runbook.md.
+The report (`scripts/claude-report.js` and `src/claude-*.js`) needs Node.js 18
+or newer and no dependencies. The test suite and the experimental server need
+Node.js 22.13 or newer:
 
-Create a focused branch and submit a PR describing the problem, design, tests, evidence and limitations. Keep default behavior conservative. Never commit credentials, private prompts, transcripts or proprietary source. Do not execute generated code on the host.
+```sh
+npm ci --ignore-scripts
+npm test
+npm run format:check
+```
 
-## Priority contributions
+Open a pull request with a focused change: the problem, the change, tests, and
+any limitation it leaves. Never commit credentials, prompts, transcripts or
+report files from real sessions; use synthetic fixtures in tests.
 
-1. Independent functional benchmarks: 20–30 distinct real tasks with pinned provenance and executable tests. Distinguish API reconstruction from actual issue resolution.
-2. Discount-like failures: investigate ambiguous contracts and retry overhead without tuning against hidden expected outputs.
-3. Live Claude Code and Codex observation: verify token and cache accounting against real sessions; do not claim optimization savings from observation alone.
-4. Independent security review: tenant boundaries, sandbox isolation, resource exhaustion and agent subprocess cleanup.
+## Most useful contributions
 
-Feature freeze: prioritize evidence, reproducibility and defects. Discuss new features before implementing them. Preserve failed results and report all attempts. Do not promote policies without independent evidence.
+1. **Report checks on real sessions.** Run the report and compare its cost
+   with Claude Code's own figure (the cost check). Open an issue with the
+   anonymized `--share` file if the gap is large or the numbers look wrong,
+   plus your `claude --version`.
+2. **Before/after comparisons.** Apply one recommendation for a week or two
+   and share both files and whether the work went as well. These are the
+   evidence the project lacks most.
+3. **Transcript format changes.** Claude Code's transcript format is not
+   documented. Fixes for new versions are welcome, with a minimal synthetic
+   fixture.
+4. **Prices.** When Anthropic changes prices, update `src/claude-pricing.js`
+   with the source and date.
+
+Discuss larger features in an issue first. Report results as they are,
+including ones where a recommendation did not help.
