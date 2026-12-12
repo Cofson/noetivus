@@ -28,6 +28,12 @@
   screenshot recommendation.
 - claude-report: tool-output recommendation and signal require real volume
   (200 KB of text in total or a 100 KB single result), not only a large share.
+- Security: failed authentication is limited per client address (20 a
+  minute by default, AUTH_FAILURE_LIMIT), then a one-minute lockout refuses
+  requests from that address before the key is checked.
+- Security: run-agent-task runs Claude Code with read and search tools only,
+  matching Codex's read-only sandbox, because task context comes from
+  repositories and may carry injected instructions.
 - Open source under the Apache License 2.0. README leads with the Claude Code
   report; CONTRIBUTING and SECURITY rewritten for a public repository.
 - claude-report reads transcripts as a stream and keeps only what the report

@@ -10,6 +10,14 @@ import { initRegistry, listModels } from "./registry.js";
 import { startScheduler } from "./scheduler.js";
 import { discoveryCycle } from "./discovery-cycle.js";
 const allow = createRateLimiter();
+// Failed authentication is limited per client address before the key is
+// checked, so key guessing and floods of invalid keys stay cheap to refuse.
+// Behind a reverse proxy every client shares the proxy's address.
+const authFailures = createRateLimiter({
+  limit: Number(process.env.AUTH_FAILURE_LIMIT || 20),
+});
+const lockedOut = new Map(); // address -> time the lockout ends
+const lockoutMs = 60000;
 const db = open(process.env.DB_PATH || "noetivus.sqlite");
 initRegistry(db);
 if (process.argv[2] === "provision") {
@@ -59,11 +67,23 @@ if (process.argv[2] === "provision") {
         const state = readiness(db);
         return send(state.ready ? 200 : 503, state);
       }
+      const address = req.socket.remoteAddress ?? "unknown";
+      const now = Date.now();
+      if ((lockedOut.get(address) ?? 0) > now)
+        return send(429, { error: "Too many failed attempts" });
       const org = authenticate(
         db,
         req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1],
       );
-      if (!org) return send(401, { error: "Unauthorized" });
+      if (!org) {
+        if (!authFailures(address)) {
+          if (lockedOut.size >= 10000)
+            for (const [k, until] of lockedOut)
+              if (until <= now) lockedOut.delete(k);
+          if (lockedOut.size < 10000) lockedOut.set(address, now + lockoutMs);
+        }
+        return send(401, { error: "Unauthorized" });
+      }
       if (!allow(org)) return send(429, { error: "Rate limit exceeded" });
       if (req.url === "/v1/models" && req.method === "GET")
         return send(200, listModels(db, org));

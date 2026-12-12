@@ -21,6 +21,8 @@ these properties are especially welcome.
 
 The server under `src/server.js` is experimental and not approved for
 production or untrusted multi-tenant use. Run it only on loopback or behind
-your own TLS and access controls. Dependency audits and smoke tests are not an
+your own TLS and access controls. Failed authentication is limited per client
+address; behind a reverse proxy all clients share the proxy's address, so put
+your own limits in the proxy. Dependency audits and smoke tests are not an
 independent security audit; Docker isolation, subprocess cleanup,
 authentication, resource limits and data retention remain review targets.
