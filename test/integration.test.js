@@ -18,6 +18,7 @@ test("authenticated adapter ingestion and tenant analytics", async () => {
     DB_PATH: join(dir, "test.sqlite"),
     PORT: String(port),
     HOST: "127.0.0.1",
+    AUTH_FAILURE_LIMIT: "5",
   };
   let child;
   try {
@@ -105,6 +106,24 @@ test("authenticated adapter ingestion and tenant analytics", async () => {
       ).runs,
       0,
     );
+    // Two failed attempts above; the limit is 5 per minute. The sixth failure
+    // starts a lockout for this address, which then refuses every request,
+    // a valid key included, without checking the key.
+    const bad = { authorization: "Bearer wrong" };
+    for (let i = 0; i < 4; i++)
+      assert.equal(
+        (await fetch(url + "/v1/models", { headers: bad })).status,
+        401,
+      );
+    assert.equal(
+      (await fetch(url + "/v1/models", { headers: bad })).status,
+      429,
+    );
+    assert.equal(
+      (await fetch(url + "/v1/models", { headers: headers(a) })).status,
+      429,
+    );
+    assert.equal((await fetch(url + "/health")).status, 200);
   } finally {
     if (child && child.exitCode === null) {
       const done = once(child, "exit");

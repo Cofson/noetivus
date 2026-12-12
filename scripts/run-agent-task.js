@@ -22,6 +22,13 @@ const args =
         "--output-format",
         "stream-json",
         "--verbose",
+        // Task context comes from repositories and may contain instructions.
+        // Match Codex's read-only sandbox: read and search only, no shell,
+        // no edits, no web access.
+        "--allowedTools",
+        "Read,Grep,Glob",
+        "--disallowedTools",
+        "Bash,Edit,MultiEdit,Write,NotebookEdit,WebFetch,WebSearch",
         "--",
         prepared.prompt,
       ]
