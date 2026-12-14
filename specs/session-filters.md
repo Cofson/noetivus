@@ -34,5 +34,5 @@ spec-council's `actual` command (see `spec-council/specs/budgeted-build.md`, REQ
   - Each such session is marked `partial: true` in JSON, and the text summary says how many there were.
 
 ## Open questions
-- Confirm on current Claude Code versions which transcript field holds the branch and that it is present on every entry; record the versions tested in LIMITATIONS.md.
-- Should `--cwd` also match git worktrees automatically (via `git worktree list`), or only paths passed explicitly?
+- Resolved (2026-12-14): the branch is in `gitBranch`, present on every `user` and `assistant` entry in Claude Code 2.1.346; recorded in LIMITATIONS.md.
+- Resolved for now: worktrees are matched only when passed explicitly (`--cwd` is repeatable). spec-council's `actual` passes the worktree paths itself. Automatic `git worktree list` lookup can come later.

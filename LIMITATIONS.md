@@ -9,3 +9,5 @@
 - Comprehension datasets generated from live repository files are only comparable within one commit.
 - Session observability is validated against fixtures, not against a broad sample of real CLI sessions.
 - See [review baseline](docs/REVIEW.md) for the remaining validation work.
+- `--branch` relies on the `gitBranch` field Claude Code writes on each user and assistant message (verified on Claude Code 2.1.346). Older transcripts without it cannot be filtered by branch; the report says so instead of guessing.
+- Folder and branch filters attribute messages, not work: a session that switched branches is split by message, and cost of shared context before a switch stays with the earlier branch.

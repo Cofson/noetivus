@@ -62,6 +62,23 @@ including a privacy section for a security review. For developers who should
 not clone the repository, `npm run bundle` builds one dependency-free file,
 `dist/noetivus-report.mjs`.
 
+## One piece of work
+
+Filter the report to one repository, branch and time window, for example the
+cost of building one feature:
+
+```sh
+node scripts/claude-report.js --all \
+  --cwd ~/code/my-app --branch spec/rate-limiter \
+  --since 2026-12-14T09:00:00+01:00 --json
+```
+
+`--cwd` can be repeated (git worktrees), and only matching messages are
+counted. With a filter, `--json` adds a per-session list; the fields other
+tools can rely on are in [docs/json-contract.md](docs/json-contract.md).
+spec-council's `actual` command uses this to compare a build's estimate with
+what it really cost.
+
 ## Early results
 
 In early tests with three developers, re-caching large sessions after breaks
