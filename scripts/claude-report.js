@@ -17,6 +17,14 @@ import { compareReports } from "../src/claude-compare.js";
 import { mergeReports } from "../src/claude-merge.js";
 import { basename } from "node:path";
 
+// On macOS a write to a pipe is asynchronous, so process.exit() straight after
+// console.log can cut the output short (at 64 KB): a large --json report then
+// arrives as invalid JSON. Wait until the text is written, then exit.
+async function printAndExit(text, code = 0) {
+  await new Promise((done) => process.stdout.write(text + "\n", done));
+  process.exit(code);
+}
+
 const usage = `Usage: node ${basename(process.argv[1] ?? "claude-report.js")} [PATH ...] [options]
 
 Reads Claude Code session transcripts and prints a token and cost report.
@@ -53,8 +61,7 @@ for (let i = 0; i < args.length; i++) {
     return args[++i];
   };
   if (a === "--help" || a === "-h") {
-    console.log(usage);
-    process.exit(0);
+    await printAndExit(usage);
   } else if (a === "--days") opt.days = Number(next());
   else if (a === "--since") opt.since = next();
   else if (a === "--until") opt.until = next();
@@ -78,8 +85,7 @@ if (opt.compare) {
   const load = (f) => JSON.parse(readFileSync(f, "utf8"));
   const c = compareReports(load(opt.compare[0]), load(opt.compare[1]));
   if (opt.json) {
-    console.log(JSON.stringify(c, null, 2));
-    process.exit(0);
+    await printAndExit(JSON.stringify(c, null, 2));
   }
   const fmt = (v, metric) =>
     v == null
@@ -118,8 +124,7 @@ if (opt.compare) {
     lines.push("Still flagged: " + rec.remaining.join(", "));
   if (rec.new.length) lines.push("Newly flagged: " + rec.new.join(", "));
   lines.push("", ...c.warnings.map((w) => "Note: " + w));
-  console.log(lines.join("\n"));
-  process.exit(0);
+  await printAndExit(lines.join("\n"));
 }
 
 if (!opt.all && !opt.since && !(Number.isFinite(opt.days) && opt.days > 0))
@@ -200,12 +205,11 @@ if (opt.share) {
   writeFileSync(opt.share, JSON.stringify(shared, null, 2) + "\n");
 }
 if (opt.json) {
-  console.log(JSON.stringify(report, null, 2));
-  process.exit(0);
+  await printAndExit(JSON.stringify(report, null, 2));
 }
 
 if (!report.totals.messages) {
-  console.log(
+  await printAndExit(
     `No Claude Code messages found${since ? " since " + since : ""} in ${scanned} transcript files` +
       (report.totals.apiErrors
         ? ` (${report.totals.apiErrors} error messages skipped)`
@@ -214,7 +218,6 @@ if (!report.totals.messages) {
         ? " matching the --cwd, --branch or --until filters."
         : ". Try --days 90 or --all, or pass the projects folder as an argument."),
   );
-  process.exit(0);
 }
 
 const usd = (v) => "$" + v.toFixed(v >= 100 ? 0 : 2);
