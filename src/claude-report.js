@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
+import { createReadStream, realpathSync } from "node:fs";
+import { resolve, sep } from "node:path";
 import { createInterface } from "node:readline";
 import {
   CLAUDE_PRICES,
@@ -88,6 +89,7 @@ export function compactEvent(e) {
   const out = {
     ...base,
     cwd: e.cwd,
+    gitBranch: e.gitBranch,
     isSidechain: e.isSidechain,
     isApiErrorMessage: e.isApiErrorMessage,
     isCompactSummary: e.isCompactSummary,
@@ -166,19 +168,88 @@ function usageTokens(u) {
   };
 }
 
+export const SCHEMA_VERSION = 1;
+
+// Real path when the folder still exists, otherwise the resolved path.
+const realCache = new Map();
+function realPath(p) {
+  if (!realCache.has(p)) {
+    let r;
+    try {
+      r = realpathSync(p);
+    } catch {
+      r = resolve(p);
+    }
+    realCache.set(p, r);
+  }
+  return realCache.get(p);
+}
+
+// REQ-003: a date (YYYY-MM-DD) or an ISO 8601 date-time with a time zone.
+// A date-only "until" means the end of that day in the local time zone.
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const DATE_TIME =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+export function parseWindowTime(value, which = "since") {
+  const v = String(value);
+  if (DATE_ONLY.test(v)) {
+    if (which === "until") {
+      const [y, m, d] = v.split("-").map(Number);
+      const t = new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
+      if (Number.isFinite(t)) return t;
+    } else {
+      const t = Date.parse(v);
+      if (Number.isFinite(t)) return t;
+    }
+  } else if (DATE_TIME.test(v)) {
+    const t = Date.parse(v);
+    if (Number.isFinite(t)) return t;
+  }
+  throw Error(
+    `Invalid ${which} "${v}": use YYYY-MM-DD or an ISO 8601 date-time with a time zone, e.g. 2026-12-14T21:00:00+01:00`,
+  );
+}
+
 // files: [{ events }] in any order. Resumed sessions copy earlier messages into
 // new transcript files, so messages and tool calls are deduplicated globally.
 export function claudeReport(
   files,
-  { since = null, prices = CLAUDE_PRICES } = {},
+  {
+    since = null,
+    until = null,
+    cwds = null,
+    branch = null,
+    prices = CLAUDE_PRICES,
+  } = {},
 ) {
-  const sinceMs = since ? Date.parse(since) : null;
-  if (since && !Number.isFinite(sinceMs)) throw Error("Invalid since date");
+  const sinceMs = since ? parseWindowTime(since, "since") : null;
+  const untilMs = until ? parseWindowTime(until, "until") : null;
   const inWindow = (e) => {
-    if (sinceMs === null) return true;
+    if (sinceMs === null && untilMs === null) return true;
     const t = Date.parse(e.timestamp);
-    return Number.isFinite(t) && t >= sinceMs;
+    if (!Number.isFinite(t)) return false;
+    return (
+      (sinceMs === null || t >= sinceMs) && (untilMs === null || t <= untilMs)
+    );
   };
+  // Folder and branch filters (REQ-001, REQ-002 of specs/session-filters.md).
+  // Paths are compared before anything is hashed; no raw path is kept.
+  const roots = cwds?.length ? cwds.map(realPath) : null;
+  const inFolder = (e) => {
+    if (!roots) return true;
+    if (typeof e.cwd !== "string" || !e.cwd) return false;
+    const c = realPath(e.cwd);
+    return roots.some(
+      (r) => c === r || c.startsWith(r.endsWith(sep) ? r : r + sep),
+    );
+  };
+  let branchSeen = false;
+  const onBranch = (e) => {
+    if (branch == null) return true;
+    if (typeof e.gitBranch === "string") branchSeen = true;
+    return e.gitBranch === branch;
+  };
+  const filtered = roots !== null || branch != null || untilMs !== null;
 
   const messages = new Map(); // message id -> {model, usage, session, sidechain, time}
   const toolUses = new Map(); // tool_use id -> {name, session, input, time, order}
@@ -234,7 +305,11 @@ export function claudeReport(
         diagFor(session).costStates.push({ usd: e.totalCostUSD, t });
       }
       if (!["assistant", "user"].includes(e.type)) continue;
-      if (!inWindow(e)) {
+      // Evaluate every filter so branchSeen reflects all candidate messages.
+      const okTime = inWindow(e);
+      const okFolder = inFolder(e);
+      const okBranch = okTime && okFolder ? onBranch(e) : branch == null;
+      if (!okTime || !okFolder || !okBranch) {
         if (session) partial.add(session);
         continue;
       }
@@ -300,6 +375,13 @@ export function claudeReport(
     }
   }
 
+  if (branch != null && !branchSeen)
+    throw Error(
+      "--branch was given, but no message in range records a git branch. " +
+        "Claude Code writes gitBranch on each message in recent versions; " +
+        "these transcripts may be older, or were not started inside a git repository.",
+    );
+
   // Costs.
   const tokens = zero();
   const usd = zero();
@@ -323,12 +405,16 @@ export function claudeReport(
     const s = bySession.get(m.session) ?? {
       id: short(m.session ?? "unknown"),
       start: m.time,
+      end: m.time,
       messages: 0,
       costUsd: 0,
       toolCalls: 0,
+      tokens: zero(),
     };
     s.messages++;
+    for (const k of BUCKETS) s.tokens[k] += m.tokens[k];
     if (m.time && (!s.start || m.time < s.start)) s.start = m.time;
+    if (m.time && (!s.end || m.time > s.end)) s.end = m.time;
     if (!cost) {
       unpricedMessages++;
       unpriced.add(m.model);
@@ -525,6 +611,9 @@ export function claudeReport(
   const sessions = [...bySession.values()].sort(
     (a, b) => b.costUsd - a.costUsd,
   );
+  const partialIds = new Set(
+    [...partial].filter((x) => bySession.has(x)).map((x) => short(x)),
+  );
   const costShare = shares(usd);
   // Claude Code's own figure covers whole sessions. Compare it only for
   // sessions that lie entirely inside the window.
@@ -637,8 +726,17 @@ export function claudeReport(
     kind: "noetivus-claude-report",
     // 3: tool outputBytes counts text only; images are counted separately.
     version: 3,
+    // Version of the JSON contract in docs/json-contract.md.
+    schema_version: SCHEMA_VERSION,
     pricing: { asOf: PRICING_AS_OF, source: PRICING_SOURCE },
-    window: { since: since ?? null },
+    window: { since: since ?? null, until: until ?? null },
+    // No raw paths: only how many folders were given; the branch is hashed.
+    filters: {
+      folders: roots ? roots.length : 0,
+      branch: branch == null ? null : short(branch),
+      since: since ?? null,
+      until: until ?? null,
+    },
     totals: {
       sessions: bySession.size,
       projects: new Set(sessionCwd.values()).size,
@@ -669,6 +767,20 @@ export function claudeReport(
       costUsd: s.costUsd,
     })),
     signals,
+    ...(filtered
+      ? {
+          sessions: sessions.map((x) => ({
+            id: x.id,
+            first: x.start ?? null,
+            last: x.end ?? null,
+            messages: x.messages,
+            toolCalls: x.toolCalls,
+            tokens: x.tokens,
+            costUsd: x.costUsd,
+            partial: partialIds.has(x.id),
+          })),
+        }
+      : {}),
     note: "API list-price estimate. On Pro, Max, Team and Enterprise seat plans this is API-equivalent usage, not an amount billed.",
   };
   report.recommendations = recommend(report);
