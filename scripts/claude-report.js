@@ -7,7 +7,11 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { claudeReport, readJsonlFile } from "../src/claude-report.js";
+import {
+  claudeReport,
+  readJsonlFile,
+  parseWindowTime,
+} from "../src/claude-report.js";
 import { CLAUDE_PRICES } from "../src/claude-pricing.js";
 import { compareReports } from "../src/claude-compare.js";
 import { mergeReports } from "../src/claude-merge.js";
@@ -21,7 +25,14 @@ Default PATH: $CLAUDE_CONFIG_DIR/projects, ~/.claude/projects and
 
 Options:
   --days N        Only messages from the last N days (default 30)
-  --since DATE    Only messages since DATE (YYYY-MM-DD); overrides --days
+  --since TIME    Only messages since TIME: YYYY-MM-DD, or an ISO 8601
+                  date-time with time zone (2026-12-14T21:00:00+01:00);
+                  overrides --days
+  --until TIME    Only messages up to TIME (same formats; a date means the
+                  end of that day, local time)
+  --cwd PATH      Only messages whose working folder is PATH or inside it.
+                  Repeat for several folders (e.g. git worktrees)
+  --branch NAME   Only messages recorded on git branch NAME
   --all           No time filter
   --share FILE    Write the anonymized JSON report to FILE (safe to send)
   --json          Print the JSON report instead of the summary
@@ -34,7 +45,7 @@ Options:
   --help`;
 
 const args = process.argv.slice(2);
-const opt = { days: 30, paths: [] };
+const opt = { days: 30, paths: [], cwds: [] };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   const next = () => {
@@ -46,6 +57,9 @@ for (let i = 0; i < args.length; i++) {
     process.exit(0);
   } else if (a === "--days") opt.days = Number(next());
   else if (a === "--since") opt.since = next();
+  else if (a === "--until") opt.until = next();
+  else if (a === "--cwd") opt.cwds.push(resolve(next()));
+  else if (a === "--branch") opt.branch = next();
   else if (a === "--all") opt.all = true;
   else if (a === "--share") opt.share = next();
   else if (a === "--json") opt.json = true;
@@ -114,7 +128,8 @@ const since = opt.all
   ? null
   : (opt.since ??
     new Date(Date.now() - opt.days * 864e5).toISOString().slice(0, 10));
-const sinceMs = since ? Date.parse(since) : 0;
+const sinceMs = since ? parseWindowTime(since, "since") : 0;
+if (opt.until) parseWindowTime(opt.until, "until");
 
 let report,
   scanned = 0;
@@ -167,12 +182,23 @@ if (opt.merge) {
   const prices = opt.prices
     ? { ...CLAUDE_PRICES, ...JSON.parse(readFileSync(opt.prices, "utf8")) }
     : CLAUDE_PRICES;
-  report = claudeReport(files, { since, prices });
+  report = claudeReport(files, {
+    since,
+    until: opt.until ?? null,
+    cwds: opt.cwds.length ? opt.cwds : null,
+    branch: opt.branch ?? null,
+    prices,
+  });
   report.totals.filesScanned = scanned;
   report.totals.unreadableLines = skipped;
 }
 
-if (opt.share) writeFileSync(opt.share, JSON.stringify(report, null, 2) + "\n");
+if (opt.share) {
+  // The per-session list is for local use (e.g. spec-council actual); the
+  // shared file keeps its existing shape.
+  const { sessions: _sessions, ...shared } = report;
+  writeFileSync(opt.share, JSON.stringify(shared, null, 2) + "\n");
+}
 if (opt.json) {
   console.log(JSON.stringify(report, null, 2));
   process.exit(0);
@@ -184,7 +210,9 @@ if (!report.totals.messages) {
       (report.totals.apiErrors
         ? ` (${report.totals.apiErrors} error messages skipped)`
         : "") +
-      ". Try --days 90 or --all, or pass the projects folder as an argument.",
+      (opt.cwds.length || opt.branch || opt.until
+        ? " matching the --cwd, --branch or --until filters."
+        : ". Try --days 90 or --all, or pass the projects folder as an argument."),
   );
   process.exit(0);
 }
@@ -195,8 +223,16 @@ const num = (v) => v.toLocaleString("en-US");
 const kb = (v) => (v / 1024).toFixed(0) + " KB";
 const t = report.totals;
 const out = [];
+const f = report.filters;
+const filterText = f
+  ? [
+      f.folders ? `${f.folders} folder(s)` : null,
+      f.branch ? `branch ${opt.branch ?? f.branch}` : null,
+      report.window?.until ? "until " + report.window.until : null,
+    ].filter(Boolean)
+  : [];
 out.push(
-  `Claude Code ${report.team ? `team report (${report.team.members} members)` : "report"} ${report.window?.since ? "since " + report.window.since : "(all time)"} · prices as of ${report.pricing.asOf}`,
+  `Claude Code ${report.team ? `team report (${report.team.members} members)` : "report"} ${report.window?.since ? "since " + report.window.since : "(all time)"}${filterText.length ? " · " + filterText.join(", ") : ""} · prices as of ${report.pricing.asOf}`,
   `${num(t.sessions)} sessions · ${num(t.messages)} API messages · ${num(t.toolCalls)} tool calls · ${t.filesScanned} files`,
   "",
   `Estimated cost (API list price): ${usd(report.costUsd.total)}`,
@@ -216,6 +252,11 @@ for (const [k, label] of [
 ])
   out.push(
     `  ${label.padEnd(15)}${num(report.tokens[k]).padStart(12)}   ${pct(report.tokenShare[k]).padStart(15)}   ${pct(report.costShare[k]).padStart(13)}`,
+  );
+if (filterText.length && t.partialSessions)
+  out.push(
+    "",
+    `${t.partialSessions} session(s) also had messages outside the filters (another branch, folder or time); only the matching messages are counted.`,
   );
 out.push("", "Models:");
 for (const m of report.models)

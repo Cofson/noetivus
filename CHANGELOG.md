@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — session filters (specs/session-filters.md)
+
+- claude-report: `--cwd PATH` (repeatable) keeps only messages whose working
+  folder is PATH or inside it; paths are resolved to real paths before
+  comparing and are never written to output (REQ-001).
+- claude-report: `--branch NAME` keeps only messages Claude Code recorded on
+  that git branch (`gitBranch`, present on every user and assistant message in
+  Claude Code 2.1.346); stops with an error if no message in range has the
+  field (REQ-002).
+- claude-report: `--since` and the new `--until` accept a date or an ISO 8601
+  date-time with a time zone; a date-only `--until` is the end of that day,
+  local time (REQ-003).
+- claude-report `--json`: `schema_version`, `filters`, `window.until`, and a
+  per-session list (`sessions`) when a filter is active; documented in
+  docs/json-contract.md and pinned by a test. `--share` files never include the
+  per-session list (REQ-004).
+- Sessions that also have messages outside the filters are marked
+  `partial: true`, and the text report says how many there were (REQ-005).
+
 ## Unreleased — review consolidation
 
 - Separate functional policy evaluation and explicit activation.
