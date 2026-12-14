@@ -261,3 +261,27 @@ test("CLI: filters, text note for partial sessions, and --share without the sess
   assert.equal(shared.sessions, undefined);
   assert.equal(shared.filters.branch.length, 8); // hashed, not the name
 });
+
+test("CLI: --json larger than 64 KB arrives whole through a pipe", () => {
+  const dir = mkdtempSync(join(tmpdir(), "noetivus-big-"));
+  const projects = join(dir, "projects", "p");
+  mkdirSync(projects, { recursive: true });
+  const lines = [];
+  for (let i = 0; i < 600; i++)
+    lines.push(
+      msg({ session: "s" + i, cwd: "/work/app", time: "2026-12-14T10:00:00Z" }),
+    );
+  writeFileSync(
+    join(projects, "big.jsonl"),
+    lines.map((l) => JSON.stringify(l)).join("\n") + "\n",
+  );
+  const script = new URL("../scripts/claude-report.js", import.meta.url)
+    .pathname;
+  const out = execFileSync(
+    process.execPath,
+    [script, join(dir, "projects"), "--all", "--cwd", "/work/app", "--json"],
+    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  );
+  assert.ok(out.length > 64 * 1024, "report should exceed 64 KB");
+  assert.equal(JSON.parse(out).sessions.length, 600);
+});

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — stdout fix
+
+- claude-report: wait for stdout to drain before exiting. On macOS, writes to
+  a pipe are asynchronous, so a `--json` report over 64 KB read by another
+  program (e.g. spec-council's estimate) was cut short and arrived as invalid
+  JSON. Affects `--json`, `--compare`, `--help` and the "no messages" note.
+
 ## Unreleased — session filters (specs/session-filters.md)
 
 - claude-report: `--cwd PATH` (repeatable) keeps only messages whose working
