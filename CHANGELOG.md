@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — status line (specs/statusline.md)
+
+- `scripts/statusline.js`: a Claude Code status line that prices Claude
+  Code's own `prompt_cache` numbers: session cost, time left on the cache, a
+  warning within 10 minutes of an expiry that would cost at least $0.50 to
+  rebuild, and the cost of the next message once the cache is cold. Omits the
+  price when there is nothing reliable to price; prints an empty line on bad
+  input.
+
 ## Unreleased — Claude Code-aware report (specs/claude-code-aware-report.md)
 
 - claude-report: records the Claude Code version of each session (the
