@@ -248,6 +248,9 @@ export function claudeReport(
     cwds = null,
     branch = null,
     prices = CLAUDE_PRICES,
+    // OpenTelemetry input logs compaction requests with their usage, so they
+    // are already priced: count compactions but do not estimate them again.
+    compactionsLogged = false,
   } = {},
 ) {
   const sinceMs = since ? parseWindowTime(since, "since") : null;
@@ -653,7 +656,7 @@ export function claudeReport(
       if (!before) continue;
       if (t - Date.parse(before.time) >= 50 * 60e3) compactions.idleInferred++;
       compactions.estimated++;
-      usdSum += fullRead(before);
+      if (!compactionsLogged) usdSum += fullRead(before);
     }
     compactions.estimatedUsd += usdSum;
     compactionUsd.set(session, usdSum);
