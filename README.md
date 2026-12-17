@@ -48,6 +48,29 @@ The comparison normalizes per session, message and tool call, shows which
 recommendations are no longer flagged, and warns about small samples and
 different report versions. Lower cost only counts if the work still got done.
 
+## Status line
+
+Claude Code passes its prompt cache state to status line scripts. This one
+prices it: what the cached context would cost to rebuild, a warning shortly
+before an expensive cache expires, and what the next message costs once it is
+cold. Add to `~/.claude/settings.json`:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "node /path/to/noetivus/scripts/statusline.js"
+  }
+}
+```
+
+```text
+$3.12 session · cache expires in 6m (re-cache 250k ≈ $2.00) · 250k ctx
+```
+
+Needs Claude Code 2.1.251 or later. Prices are API list prices; on Pro, Max,
+Team and Enterprise plans they are API-equivalent, not billed amounts.
+
 ## Teams
 
 Each developer sends their `--share` file; one person merges them:
@@ -107,11 +130,11 @@ Noetivus started as an experiment in deterministic context selection: can
 sending a model fewer, better-chosen files cut tokens without losing quality?
 Small local pilots on Ollama, partly with synthetic tasks:
 
-| Pilot | Token change | Quality |
-| --- | ---: | --- |
-| Comprehension holdout, 3 models, 10 tasks × 2 repeats each | −49.70% | 60/60 both arms |
-| Functional pilot, 3 models, pooled repeated runs | −53.29% | 28/48 → 36/48, **2 regressions** |
-| Shipping follow-up (`functional-shipping-v2`) | **+22.98%** | 2/2 both arms |
+| Pilot                                                      | Token change | Quality                          |
+| ---------------------------------------------------------- | -----------: | -------------------------------- |
+| Comprehension holdout, 3 models, 10 tasks × 2 repeats each |      −49.70% | 60/60 both arms                  |
+| Functional pilot, 3 models, pooled repeated runs           |      −53.29% | 28/48 → 36/48, **2 regressions** |
+| Shipping follow-up (`functional-shipping-v2`)              |  **+22.98%** | 2/2 both arms                    |
 
 Selection removed tokens in controlled tasks with injected distractor files.
 It is not shown to save on representative tasks, in paid multi-step agent
@@ -140,13 +163,13 @@ normalized summaries with `POST /v1/runs` (see `example-run.json`) or
 confidential identifiers. Docker: `docker compose up -d` binds to loopback; do
 not expose it publicly.
 
-| Purpose | Command |
-| --- | --- |
-| Paired functional experiment | `NOETIVUS_ALLOW_DOCKER=1 node scripts/experiment.js DATASET MODEL file` |
-| Comprehension experiment | `node scripts/benchmark-repeat.js DATASET MODEL` |
+| Purpose                      | Command                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| Paired functional experiment | `NOETIVUS_ALLOW_DOCKER=1 node scripts/experiment.js DATASET MODEL file`                          |
+| Comprehension experiment     | `node scripts/benchmark-repeat.js DATASET MODEL`                                                 |
 | Single-session observability | `node scripts/observe-session.js claude-code\|claude-transcript\|codex SESSION.jsonl RATES.json` |
-| Sandbox smoke test | `node scripts/check-sandbox.js` |
-| Static module reachability | `node scripts/review-reachability.js` |
+| Sandbox smoke test           | `node scripts/check-sandbox.js`                                                                  |
+| Static module reachability   | `node scripts/review-reachability.js`                                                            |
 
 Documentation: [review baseline](docs/REVIEW.md),
 [architecture](docs/architecture.md), [validation runbook](docs/validation-runbook.md),
