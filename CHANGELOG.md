@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — pilot and tester docs
+
+- PILOT.md: choice between the file path and the telemetry path
+  (docs/otel.md), Claude Code 2.1.290+ recommended, settings changes first,
+  the optional status line, telemetry privacy notes, updated limits; the
+  bundle is now about 80 KB.
+- TESTERS.md: the "Claude Code" line in the summary, the optional status line,
+  and the new fields in the shared file.
+
 ## Unreleased — team report from OpenTelemetry (specs/otel-team-report.md)
 
 - claude-report `--otel FILE...`: reads Claude Code's `api_request` telemetry
