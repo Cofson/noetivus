@@ -16,6 +16,27 @@ import { recommend } from "./claude-recommendations.js";
 
 const WRITE_TOOLS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
 const BUCKETS = ["input", "cacheWrite", "cachedRead", "output"];
+
+// Claude Code versions, e.g. "2.1.352". Compared numerically per part.
+const VERSION_RE = /^\d+(\.\d+)*$/;
+export function compareVersions(a, b) {
+  const x = a.split(".").map(Number);
+  const y = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}
+// Claude Code features that change cache cost, with the version that added
+// them. Sources: https://code.claude.com/docs/en/settings-reference#idlecompaction
+// and https://code.claude.com/docs/en/statusline#prompt-cache-fields
+export const CLAUDE_CODE_FEATURES = {
+  idleCompaction: "2.1.290",
+  promptCacheStats: "2.1.251",
+};
+// Idle compaction applies from this many tokens of context by default.
+const IDLE_COMPACTION_THRESHOLD = 200000;
 const short = (v) =>
   createHash("sha256").update(String(v)).digest("hex").slice(0, 8);
 
@@ -79,11 +100,18 @@ export function compactEvent(e) {
     type: e.type,
     sessionId: e.sessionId ?? e.session_id,
     timestamp: e.timestamp,
+    version: e.version,
   };
   if (e.type === "cost-state") return { ...base, totalCostUSD: e.totalCostUSD };
   if (e.type === "system")
     return e.subtype === "compact_boundary"
-      ? { ...base, subtype: e.subtype }
+      ? {
+          ...base,
+          subtype: e.subtype,
+          compactMetadata: e.compactMetadata
+            ? { trigger: e.compactMetadata.trigger }
+            : undefined,
+        }
       : null;
   if (e.type !== "assistant" && e.type !== "user") return null;
   const out = {
@@ -269,6 +297,7 @@ export function claudeReport(
         costStates: [],
         compactions: 0,
         compactionTimes: [],
+        version: null, // highest Claude Code version seen
       });
     return diag.get(session);
   };
@@ -277,6 +306,15 @@ export function claudeReport(
     for (const e of events) {
       const session = e.sessionId ?? e.session_id ?? null;
       if (session) diagFor(session).files.add(fileIndex);
+      if (
+        session &&
+        typeof e.version === "string" &&
+        VERSION_RE.test(e.version)
+      ) {
+        const d = diagFor(session);
+        if (!d.version || compareVersions(e.version, d.version) > 0)
+          d.version = e.version;
+      }
       // Best effort: compaction markers written by recent Claude Code versions.
       if (
         session &&
@@ -457,6 +495,18 @@ export function claudeReport(
       { input_tokens: m.prompt, inference_geo: m.raw.inference_geo },
       prices,
     )?.total ?? 0;
+  const asReadUsd = (m, tokens) =>
+    messageCost(
+      m.model,
+      { cache_read_input_tokens: tokens, inference_geo: m.raw.inference_geo },
+      prices,
+    )?.total ?? 0;
+  const versionOf = (session) => diag.get(session)?.version ?? null;
+  const hasFeature = (session, feature) => {
+    const v = versionOf(session);
+    return v ? compareVersions(v, CLAUDE_CODE_FEATURES[feature]) >= 0 : null;
+  };
+  const bucket = () => ({ count: 0, costUsd: 0, avoidableUsd: 0 });
   const rebuilds = {
     // If the user ran /compact before each break instead of starting fresh:
     // savings net of the compaction request itself.
@@ -466,14 +516,59 @@ export function claudeReport(
     oneHourCache: 0,
     costUsd: 0,
     avoidableUsd: 0,
+    // Likely cause of each rebuild, inferred from transcript data. Claude
+    // Code's own miss diagnosis is not written to transcripts.
+    causes: {
+      afterCompaction: bucket(),
+      ttlExpired: bucket(),
+      modelChanged: bucket(),
+      unexplained: bucket(),
+    },
+    // ttlExpired rebuilds by whether Claude Code's idle compaction applied.
+    idleCompaction: {
+      eligible: bucket(),
+      oldVersion: bucket(),
+      fiveMinuteCache: bucket(),
+      belowThreshold: bucket(),
+      unknownVersion: bucket(),
+    },
+  };
+  // What promptCacheTtl "1h" would change on the five-minute cache.
+  const ttlWhatIf = {
+    sessions: 0,
+    rebuildsCovered: 0,
+    savingsUsd: 0,
+    extraWriteUsd: 0,
+    netUsd: 0,
   };
   const perSession = new Map();
   for (const m of priced) {
     if (!perSession.has(m.session)) perSession.set(m.session, []);
     perSession.get(m.session).push(m);
   }
-  for (const list of perSession.values()) {
+  const fiveMinuteSessions = new Set();
+  for (const [session, list] of perSession) {
     list.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    const marks = (diag.get(session)?.compactionTimes ?? []).filter(
+      Number.isFinite,
+    );
+    // Main-session cache writes at the five-minute rate, priced again at the
+    // one-hour rate: the cost side of switching to promptCacheTtl "1h".
+    for (const m of list) {
+      if (m.sidechain || !m.cost || !m.tokens.cacheWrite) continue;
+      const oneHour = m.raw.cache_creation?.ephemeral_1h_input_tokens ?? 0;
+      if (oneHour >= m.tokens.cacheWrite) continue;
+      fiveMinuteSessions.add(session);
+      const asHour = messageCost(
+        m.model,
+        {
+          ...m.raw,
+          cache_creation: { ephemeral_1h_input_tokens: m.tokens.cacheWrite },
+        },
+        prices,
+      );
+      if (asHour) ttlWhatIf.extraWriteUsd += asHour.total - m.cost.total;
+    }
     for (let i = 1; i < list.length; i++) {
       const m = list[i];
       if (!m.cost || m.prompt < 20000 || m.tokens.cacheWrite < 0.5 * m.prompt)
@@ -483,26 +578,69 @@ export function claudeReport(
       const gap = Date.parse(m.time) - Date.parse(list[i - 1].time);
       const oneHour =
         (m.raw.cache_creation?.ephemeral_1h_input_tokens ?? 0) > 0;
-      if (Number.isFinite(gap) && gap > (oneHour ? 3600e3 : 300e3)) {
+      const avoid = Math.max(
+        0,
+        m.cost.usd.cacheWrite - asReadUsd(m, m.tokens.cacheWrite),
+      );
+      // Previous request in the same chain (main session or subagents).
+      let prev = null;
+      for (let j = i - 1; j >= 0; j--)
+        if (list[j].sidechain === m.sidechain) {
+          prev = list[j];
+          break;
+        }
+      const prevT = Date.parse(prev?.time ?? list[i - 1].time);
+      const t = Date.parse(m.time);
+      const ttlMs = oneHour ? 3600e3 : 300e3;
+      let cause;
+      if (marks.some((c) => c > prevT && c <= t)) cause = "afterCompaction";
+      else if (Number.isFinite(gap) && gap > ttlMs) cause = "ttlExpired";
+      else if (prev && prev.model !== m.model) cause = "modelChanged";
+      else cause = "unexplained";
+      const c = rebuilds.causes[cause];
+      c.count++;
+      c.costUsd += m.cost.usd.cacheWrite;
+      if (cause === "ttlExpired") c.avoidableUsd += avoid;
+
+      if (cause === "ttlExpired") {
         rebuilds.afterIdle++;
         if (oneHour) rebuilds.oneHourCache++;
-        const asRead = messageCost(
-          m.model,
-          {
-            cache_read_input_tokens: m.tokens.cacheWrite,
-            inference_geo: m.raw.inference_geo,
-          },
-          prices,
-        );
-        const avoid = Math.max(0, m.cost.usd.cacheWrite - (asRead?.total ?? 0));
         rebuilds.avoidableUsd += avoid;
         rebuilds.netIfCompactUsd += Math.max(0, avoid - fullRead(list[i - 1]));
+        const feature = hasFeature(session, "idleCompaction");
+        const kind =
+          feature === null
+            ? "unknownVersion"
+            : !oneHour
+              ? "fiveMinuteCache"
+              : !feature
+                ? "oldVersion"
+                : list[i - 1].prompt < IDLE_COMPACTION_THRESHOLD
+                  ? "belowThreshold"
+                  : "eligible";
+        const k = rebuilds.idleCompaction[kind];
+        k.count++;
+        k.costUsd += m.cost.usd.cacheWrite;
+        k.avoidableUsd += avoid;
+        if (!oneHour && !m.sidechain && gap <= 3600e3) {
+          ttlWhatIf.rebuildsCovered++;
+          ttlWhatIf.savingsUsd += avoid;
+        }
       }
     }
   }
+  ttlWhatIf.sessions = fiveMinuteSessions.size;
+  ttlWhatIf.netUsd = ttlWhatIf.savingsUsd - ttlWhatIf.extraWriteUsd;
 
   const compactionUsd = new Map(); // session -> estimated USD
-  const compactions = { count: 0, estimated: 0, estimatedUsd: 0 };
+  // idleInferred: the last request before the marker is at least 50 minutes
+  // older than it, the pattern of Claude Code's idle compaction.
+  const compactions = {
+    count: 0,
+    estimated: 0,
+    estimatedUsd: 0,
+    idleInferred: 0,
+  };
   for (const [session, d] of diag) {
     if (!d.compactions || !bySession.has(session)) continue;
     const list = perSession.get(session) ?? [];
@@ -513,6 +651,7 @@ export function claudeReport(
         ? list.filter((m) => Date.parse(m.time) <= t).at(-1)
         : null;
       if (!before) continue;
+      if (t - Date.parse(before.time) >= 50 * 60e3) compactions.idleInferred++;
       compactions.estimated++;
       usdSum += fullRead(before);
     }
@@ -544,6 +683,21 @@ export function claudeReport(
     },
     cacheRebuilds: rebuilds,
     compactions,
+    claudeCode: (() => {
+      const versions = [...bySession.keys()].map(versionOf);
+      const known = versions.filter(Boolean).sort(compareVersions);
+      return {
+        minVersion: known[0] ?? null,
+        maxVersion: known.at(-1) ?? null,
+        sessions: versions.length,
+        unknownVersion: versions.length - known.length,
+        withIdleCompaction: known.filter(
+          (v) => compareVersions(v, CLAUDE_CODE_FEATURES.idleCompaction) >= 0,
+        ).length,
+        features: CLAUDE_CODE_FEATURES,
+      };
+    })(),
+    cacheTtlWhatIf: ttlWhatIf,
     premiumModel: {
       mainMessages: premiumMain.length,
       mainCostUsd: premiumMain.reduce((a, m) => a + m.cost.total, 0),

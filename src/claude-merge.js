@@ -1,4 +1,5 @@
 import { recommend } from "./claude-recommendations.js";
+import { compareVersions } from "./claude-report.js";
 
 // Merge several developers' claude-report files into one team report with the
 // same shape, so it prints, shares and works with --compare like any report.
@@ -96,15 +97,44 @@ export function mergeReports(reports, labels = []) {
 
   // A field only some members' reports have (older versions) would be summed
   // over a subset and look like a team total: such fields become null.
+  // Nested objects (rebuild causes) are summed field by field.
   const sumObj = (objs) => {
-    const keys = new Set(objs.flatMap((o) => Object.keys(o ?? {})));
+    const present = objs.filter((o) => o && typeof o === "object");
+    if (!present.length) return null;
+    const keys = new Set(present.flatMap((o) => Object.keys(o)));
+    if (present.length < objs.length)
+      return Object.fromEntries([...keys].map((k) => [k, null]));
     return Object.fromEntries(
-      [...keys].map((k) => [
-        k,
-        objs.every((o) => o && k in o) ? sum(objs.map((o) => o[k])) : null,
-      ]),
+      [...keys].map((k) => {
+        if (!objs.every((o) => k in o)) return [k, null];
+        const vals = objs.map((o) => o[k]);
+        return [
+          k,
+          vals.every((v) => v && typeof v === "object")
+            ? sumObj(vals)
+            : sum(vals),
+        ];
+      }),
     );
   };
+  // Claude Code versions: range over members; null if any member lacks them.
+  const ccs = reports.map((r) => r.analysis?.claudeCode);
+  const claudeCode = ccs.every(Boolean)
+    ? (() => {
+        const vs = ccs
+          .flatMap((c) => [c.minVersion, c.maxVersion])
+          .filter(Boolean);
+        vs.sort(compareVersions);
+        return {
+          minVersion: vs[0] ?? null,
+          maxVersion: vs.at(-1) ?? null,
+          sessions: sum(ccs.map((c) => c.sessions)),
+          unknownVersion: sum(ccs.map((c) => c.unknownVersion)),
+          withIdleCompaction: sum(ccs.map((c) => c.withIdleCompaction)),
+          features: ccs[0].features,
+        };
+      })()
+    : null;
   const weighted = (q) => {
     const parts = reports.filter(
       (r) =>
@@ -133,6 +163,8 @@ export function mergeReports(reports, labels = []) {
     cacheRebuilds: sumObj(reports.map((r) => r.analysis?.cacheRebuilds)),
     compactions: sumObj(reports.map((r) => r.analysis?.compactions)),
     premiumModel: sumObj(reports.map((r) => r.analysis?.premiumModel)),
+    claudeCode,
+    cacheTtlWhatIf: sumObj(reports.map((r) => r.analysis?.cacheTtlWhatIf)),
   };
 
   const reported = reports.filter((r) => r.reportedCostUsd != null);

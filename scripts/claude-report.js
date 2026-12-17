@@ -290,6 +290,33 @@ if (report.members) {
           : `  vs Claude Code ${(m.costCheckPct > 0 ? "+" : "") + m.costCheckPct.toFixed(1)}%`),
     );
 }
+const cc = report.analysis?.claudeCode;
+const causes = report.analysis?.cacheRebuilds?.causes;
+if (cc && causes) {
+  const range =
+    cc.minVersion == null
+      ? "version not recorded"
+      : cc.minVersion === cc.maxVersion
+        ? cc.minVersion
+        : `${cc.minVersion} to ${cc.maxVersion}`;
+  out.push(
+    "",
+    `Claude Code: ${range} · ${cc.withIdleCompaction} of ${cc.sessions} sessions on a version with idle compaction (${cc.features.idleCompaction}+)` +
+      (cc.unknownVersion ? ` · ${cc.unknownVersion} unknown` : "") +
+      ` · ${report.analysis.compactions.idleInferred ?? 0} idle compactions (inferred)`,
+    "Cache rebuilds by likely cause (inferred from transcripts):",
+  );
+  for (const [k, label] of [
+    ["ttlExpired", "break longer than cache"],
+    ["afterCompaction", "after compaction"],
+    ["modelChanged", "model switch"],
+    ["unexplained", "other (CLAUDE.md, tools, MCP...)"],
+  ])
+    if (causes[k].count)
+      out.push(
+        `  ${label.padEnd(33)} ${num(causes[k].count).padStart(5)}  ${usd(causes[k].costUsd)}`,
+      );
+}
 out.push("", "Most expensive sessions:");
 for (const s of report.topSessions)
   out.push(
