@@ -36,8 +36,8 @@ export function recommend(report) {
       title: "Use Sonnet for routine work, Opus for hard problems",
       evidence: `${pct(pm.mainCostUsd / total)} of cost (${usd(pm.mainCostUsd)}) is on Opus/Fable in main sessions.`,
       actions: [
-        "Switch with /model sonnet for routine edits, tests, refactors and small fixes.",
-        "Switch back with /model opus for design, debugging hard failures and unfamiliar code.",
+        "Pick the model at the start of a task (after /clear): /model sonnet for routine edits, tests, refactors and small fixes, /model opus for design, hard failures and unfamiliar code.",
+        "Avoid switching in the middle of a long session: the next response re-reads the whole history uncached, which Claude Code warns about.",
       ],
       estimateUsd: pm.mainSavingsIfSonnetUsd,
       estimateNote: `Up to ${usd(pm.mainSavingsIfSonnetUsd)} if all of this ran on Sonnet 5.5; a realistic split saves a fraction of that.`,
@@ -46,37 +46,108 @@ export function recommend(report) {
     });
 
   const rb = a.cacheRebuilds;
+  const ic = rb.idleCompaction; // absent in reports before this field
+  const cc = a.claudeCode;
+  const idleUsd = rb.causes?.ttlExpired.costUsd ?? rb.costUsd;
+  const feature = cc?.features?.idleCompaction ?? "2.1.290";
+
+  // Claude Code settings first: they fix the cause for every session.
+  if (ic && ic.oldVersion.avoidableUsd / total >= 0.05)
+    out.push({
+      id: "update-claude-code",
+      confidence: "high",
+      title: `Update Claude Code to ${feature} or later`,
+      evidence: `${ic.oldVersion.count} rebuilds after breaks of more than an hour ran on Claude Code versions before ${feature} (oldest seen: ${cc?.minVersion ?? "unknown"}). Their avoidable part is ${usd(ic.oldVersion.avoidableUsd)} (${pct(ic.oldVersion.avoidableUsd / total)} of total).`,
+      actions: [
+        `Update Claude Code. From ${feature}, idle compaction is on by default: a session on the one-hour cache with at least 200k tokens of context is summarized shortly before the cache expires, so returning after a break re-caches a summary instead of the whole conversation.`,
+        "Check that `idleCompaction` is not set to false in your settings.",
+      ],
+      estimateUsd: ic.oldVersion.avoidableUsd,
+      estimateNote: `Up to ${usd(ic.oldVersion.avoidableUsd)}, less the cost of the summaries Claude Code writes.`,
+      caveat:
+        "Idle compaction only applies above its context threshold and on the one-hour cache, and needs the computer to stay awake until the cache would expire.",
+    });
+
+  if (ic && ic.eligible.avoidableUsd / total >= 0.05)
+    out.push({
+      id: "idle-compaction-off",
+      confidence: "high",
+      title: "Check why Claude Code's idle compaction did not run",
+      evidence: `${ic.eligible.count} rebuilds after breaks happened where idle compaction should have applied (Claude Code ${feature}+, one-hour cache, at least 200k tokens of context). Avoidable part: ${usd(ic.eligible.avoidableUsd)} (${pct(ic.eligible.avoidableUsd / total)} of total).`,
+      actions: [
+        "Run /config and check that Idle compaction is on, or that `idleCompaction` is not false in user, project or managed settings.",
+        "Idle compaction needs the computer to stay awake until about an hour after the last request. Laptops that sleep during breaks skip it.",
+        "If `DISABLE_AUTO_COMPACT` is set, or auto-compaction is off, idle compaction is off too.",
+      ],
+      estimateUsd: ic.eligible.avoidableUsd,
+      estimateNote: `Up to ${usd(ic.eligible.avoidableUsd)}, less the cost of the summaries Claude Code writes.`,
+      caveat:
+        "Inferred from transcripts: Claude Code does not record why a compaction did not run.",
+    });
+
+  const tw = a.cacheTtlWhatIf;
+  if (tw && tw.rebuildsCovered >= 3 && tw.netUsd >= 1)
+    out.push({
+      id: "cache-ttl",
+      confidence: "medium",
+      title: "Try the one-hour prompt cache",
+      evidence: `${tw.rebuildsCovered} rebuilds on the five-minute cache followed breaks of 5 to 60 minutes. A one-hour cache would have kept them warm: up to ${usd(tw.savingsUsd)} saved, against ${usd(tw.extraWriteUsd)} more for writing every main-session cache entry at the one-hour rate.`,
+      actions: [
+        'Set `"promptCacheTtl": "1h"` in settings (or `CLAUDE_CODE_PROMPT_CACHE_TTL=1h`) for the main conversation. Subagents keep five minutes unless `subagentPromptCacheTtl` is set.',
+        "Compare a week before and after with --compare: the trade-off depends on how often you pause.",
+      ],
+      estimateUsd: tw.netUsd,
+      estimateNote: `Net ${usd(tw.netUsd)}: ${usd(tw.savingsUsd)} saved on rebuilds minus ${usd(tw.extraWriteUsd)} in higher write prices, for the same usage.`,
+      caveat:
+        "Applies to API key, cloud provider and usage-credit sessions; subscriptions already get the one-hour cache within plan usage.",
+    });
+
   if (rb.avoidableUsd / total >= 0.05) {
     const hour = rb.oneHourCache > 0 && rb.oneHourCache === rb.afterIdle;
-    out.push({
-      id: "idle-cache-rebuild",
-      confidence: "high",
-      title: "Avoid rebuilding large contexts after breaks",
-      evidence:
-        `${rb.afterIdle} requests re-cached a large context after an idle gap longer than the cache lifetime; those writes cost ${usd(rb.costUsd)} (${pct(rb.costUsd / total)} of total).` +
-        (hour
-          ? " These sessions use a 1-hour cache, so each rebuild followed a break of more than an hour."
-          : ""),
-      actions: [
-        "After a break of more than " +
-          (hour ? "an hour" : "a few minutes") +
-          ", start a new session with a short summary of where you were instead of resuming a very large one.",
-        "If you prefer to keep the session, run /compact before the break. Compaction is itself a request that re-reads the whole context once, so it saves less.",
-      ],
-      estimateUsd: rb.avoidableUsd,
-      estimateNote:
-        `Up to ${usd(rb.avoidableUsd)} by starting a new session after long breaks` +
-        (rb.netIfCompactUsd != null
-          ? `; about ${usd(rb.netIfCompactUsd)} by running /compact before each break, because the compaction request costs roughly one uncached read of the context (estimated: it is not logged in transcripts).`
-          : "."),
-      caveat:
-        "A new session loses detail that the summary does not carry. The estimate assumes the cache would otherwise have been warm.",
-    });
+    // Part already covered by Claude Code once it is updated or turned on.
+    const native = ic
+      ? ic.oldVersion.avoidableUsd + ic.eligible.avoidableUsd
+      : 0;
+    const rest = Math.max(0, rb.avoidableUsd - native);
+    if (!ic || rest / total >= 0.05)
+      out.push({
+        id: "idle-cache-rebuild",
+        confidence: "high",
+        title: "Avoid rebuilding large contexts after breaks",
+        evidence:
+          `${rb.afterIdle} requests re-cached a large context after an idle gap longer than the cache lifetime; those writes cost ${usd(idleUsd)} (${pct(idleUsd / total)} of total).` +
+          (hour
+            ? " These sessions use a 1-hour cache, so each rebuild followed a break of more than an hour."
+            : "") +
+          (ic && native > 0
+            ? ` ${usd(native)} of the avoidable part is covered by the recommendations above; ${usd(rest)} is not (five-minute cache or context below the idle-compaction threshold).`
+            : ""),
+        actions: [
+          "After a break of more than " +
+            (hour ? "an hour" : "a few minutes") +
+            ", start a new session with a short summary of where you were instead of resuming a very large one.",
+          "If you prefer to keep the session, run /compact before the break. Compaction is itself a request that re-reads the whole context once, so it saves less.",
+        ],
+        estimateUsd: ic ? rest : rb.avoidableUsd,
+        estimateNote:
+          `Up to ${usd(ic ? rest : rb.avoidableUsd)} by starting a new session after long breaks` +
+          (rb.netIfCompactUsd != null && native === 0
+            ? `; about ${usd(rb.netIfCompactUsd)} by running /compact before each break, because the compaction request costs roughly one uncached read of the context (estimated: it is not logged in transcripts).`
+            : "."),
+        caveat:
+          "A new session loses detail that the summary does not carry. The estimate assumes the cache would otherwise have been warm.",
+      });
   }
 
   if (
     report.costShare.cacheWrite >= 0.25 &&
-    !out.some((r) => r.id === "idle-cache-rebuild")
+    !out.some((r) =>
+      [
+        "idle-cache-rebuild",
+        "update-claude-code",
+        "idle-compaction-off",
+      ].includes(r.id),
+    )
   )
     out.push({
       id: "cache-churn",

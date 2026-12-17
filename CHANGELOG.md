@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased — Claude Code-aware report (specs/claude-code-aware-report.md)
+
+- claude-report: records the Claude Code version of each session (the
+  `version` field on transcript entries) and reports the range, how many
+  sessions ran a version with idle compaction (2.1.290+), and how many
+  compactions look like idle compactions (inferred from timing) (REQ-001,
+  REQ-004).
+- Cache rebuilds are classified by likely cause: break longer than the cache
+  lifetime, after compaction, model switch, or other (REQ-002). Rebuilds that
+  follow a compaction marker no longer count as caused by the break, so
+  `afterIdle` and the idle-rebuild estimate can be slightly lower than in
+  earlier version 3 reports; rebuild detection and totals are unchanged.
+- Rebuilds after breaks are split by whether Claude Code's idle compaction
+  applied: eligible, old version, five-minute cache, context below 200k, or
+  unknown version (REQ-003).
+- What-if for `promptCacheTtl: "1h"` on the five-minute cache: savings on
+  rebuilds after 5–60 minute breaks against the higher one-hour write price
+  (REQ-005).
+- New recommendations: `update-claude-code`, `idle-compaction-off` and
+  `cache-ttl`. `idle-cache-rebuild` now covers only what Claude Code's own
+  features do not, and `main-model` advises picking the model at the start of
+  a task, since a mid-session switch re-reads the history uncached (REQ-006).
+- Text report: a "Claude Code" section with the version range and rebuilds by
+  cause. JSON: `analysis.claudeCode`, `analysis.cacheTtlWhatIf`, and
+  `causes` / `idleCompaction` under `analysis.cacheRebuilds`, documented in
+  docs/json-contract.md; additive, so `schema_version` stays 1 (REQ-007).
+- `--merge`: nested analysis fields are summed field by field; the version
+  range spans all members.
+
 ## Unreleased — stdout fix
 
 - claude-report: wait for stdout to drain before exiting. On macOS, writes to
