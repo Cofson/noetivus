@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — team report from OpenTelemetry (specs/otel-team-report.md)
+
+- claude-report `--otel FILE...`: reads Claude Code's `api_request` telemetry
+  events (OTLP/JSON exports or receiver files) and prints the usual report;
+  Claude Code's `cost_usd` drives the cost check; compaction requests are
+  priced from their logged usage instead of estimated (REQ-001).
+- Only report attributes are kept from each record; prompts, tool details and
+  host attributes are dropped on read (REQ-002).
+- `--group-by user` (hashed identities) or `--group-by KEY` for a resource
+  attribute such as `team.id`, producing a team report (REQ-003).
+- `scripts/otel-receive.js`: minimal OTLP/HTTP JSON receiver; loopback by
+  default, bearer token required otherwise, JSON only, 10 MB body limit,
+  identities stored as hashes, file mode 0600 (REQ-004).
+- Text report: requests and Claude Code's cost by source (main, subagent,
+  compaction, auxiliary) (REQ-005).
+- `claudeReport()` option `compactionsLogged` skips the compaction estimate
+  when compaction requests are already in the input.
+- docs/otel.md: setup with or without a collector.
+
 ## Unreleased — status line (specs/statusline.md)
 
 - `scripts/statusline.js`: a Claude Code status line that prices Claude

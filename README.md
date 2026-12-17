@@ -85,6 +85,15 @@ including a privacy section for a security review. For developers who should
 not clone the repository, `npm run bundle` builds one dependency-free file,
 `dist/noetivus-report.mjs`.
 
+Teams that export Claude Code's OpenTelemetry events can skip the files: one
+person runs the report on the telemetry, per user or per team, and it includes
+compaction and auxiliary requests that transcripts do not log. See
+[docs/otel.md](docs/otel.md).
+
+```sh
+node scripts/claude-report.js --otel events.jsonl --days 14 --group-by user
+```
+
 ## One piece of work
 
 Filter the report to one repository, branch and time window, for example the

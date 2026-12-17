@@ -15,6 +15,12 @@ import {
 import { CLAUDE_PRICES } from "../src/claude-pricing.js";
 import { compareReports } from "../src/claude-compare.js";
 import { mergeReports } from "../src/claude-merge.js";
+import {
+  parseOtelLogs,
+  otelToEvents,
+  groupRecords,
+  costBySource,
+} from "../src/claude-otel.js";
 import { basename } from "node:path";
 
 // On macOS a write to a pipe is asynchronous, so process.exit() straight after
@@ -50,6 +56,12 @@ Options:
   --merge FILE.json ...
                   Combine several developers' --share files into one team
                   report (file names become member labels)
+  --otel FILE ... Read Claude Code's OpenTelemetry api_request events
+                  (OTLP/JSON exports, or files from scripts/otel-receive.js)
+                  instead of transcripts. Includes compaction and auxiliary
+                  requests that transcripts do not log
+  --group-by KEY  With --otel: one member per user (KEY = user; ids are
+                  hashed) or per resource attribute (e.g. team.id)
   --help`;
 
 const args = process.argv.slice(2);
@@ -72,7 +84,13 @@ for (let i = 0; i < args.length; i++) {
   else if (a === "--json") opt.json = true;
   else if (a === "--prices") opt.prices = next();
   else if (a === "--compare") opt.compare = [next(), next()];
-  else if (a === "--merge") {
+  else if (a === "--group-by") opt.groupBy = next();
+  else if (a === "--otel") {
+    opt.otel = [];
+    while (i + 1 < args.length && !args[i + 1].startsWith("--"))
+      opt.otel.push(args[++i]);
+    if (!opt.otel.length) throw Error("--otel needs at least one file");
+  } else if (a === "--merge") {
     opt.merge = [];
     while (i + 1 < args.length && !args[i + 1].startsWith("--"))
       opt.merge.push(args[++i]);
@@ -138,7 +156,54 @@ if (opt.until) parseWindowTime(opt.until, "until");
 
 let report,
   scanned = 0;
-if (opt.merge) {
+if (opt.groupBy && !opt.otel) throw Error("--group-by needs --otel");
+if (opt.otel) {
+  if (opt.cwds.length || opt.branch)
+    throw Error(
+      "--cwd and --branch need transcripts: telemetry has no folder or branch",
+    );
+  const untilMs = opt.until ? parseWindowTime(opt.until, "until") : Infinity;
+  let records = [],
+    skipped = 0;
+  for (const f of opt.otel) {
+    const parsed = parseOtelLogs(readFileSync(f, "utf8"));
+    records.push(...parsed.records);
+    skipped += parsed.skipped;
+    scanned++;
+  }
+  records = records.filter((r) => {
+    const t = Date.parse(r["event.timestamp"]);
+    return !Number.isFinite(t) || (t >= sinceMs && t <= untilMs);
+  });
+  const prices = opt.prices
+    ? { ...CLAUDE_PRICES, ...JSON.parse(readFileSync(opt.prices, "utf8")) }
+    : CLAUDE_PRICES;
+  const build = (list) =>
+    claudeReport([{ events: otelToEvents(list) }], {
+      since,
+      until: opt.until ?? null,
+      prices,
+      compactionsLogged: true,
+    });
+  if (opt.groupBy) {
+    const groups = [...groupRecords(records, opt.groupBy)].sort((a, b) =>
+      a[0].localeCompare(b[0]),
+    );
+    report = mergeReports(
+      groups.map(([, list]) => build(list)),
+      groups.map(([k]) => k),
+    );
+  } else report = build(records);
+  report.otel = {
+    files: opt.otel.length,
+    requests: records.length,
+    skippedLines: skipped,
+    groupBy: opt.groupBy ?? null,
+    bySource: costBySource(records),
+  };
+  report.totals.filesScanned = scanned;
+  report.totals.unreadableLines = skipped;
+} else if (opt.merge) {
   const load = (f) => JSON.parse(readFileSync(f, "utf8"));
   report = mergeReports(
     opt.merge.map(load),
@@ -210,7 +275,7 @@ if (opt.json) {
 
 if (!report.totals.messages) {
   await printAndExit(
-    `No Claude Code messages found${since ? " since " + since : ""} in ${scanned} transcript files` +
+    `No Claude Code messages found${since ? " since " + since : ""} in ${scanned} ${opt.otel ? "telemetry" : "transcript"} files` +
       (report.totals.apiErrors
         ? ` (${report.totals.apiErrors} error messages skipped)`
         : "") +
@@ -276,7 +341,16 @@ out.push(
   "",
   `Reads: ${num(report.reads.calls)} · repeated without edit: ${num(report.reads.repeated)} · after edit: ${num(report.reads.afterEdit)}`,
 );
-if (report.subagents.messages)
+if (report.otel) {
+  out.push(
+    "",
+    "Requests by source (Claude Code's own cost_usd from telemetry):",
+  );
+  for (const [k, v] of Object.entries(report.otel.bySource))
+    out.push(
+      `  ${k.padEnd(12)} ${num(v.requests).padStart(7)} requests  ${usd(v.costUsd)}`,
+    );
+} else if (report.subagents.messages)
   out.push(
     `Subagents: ${num(report.subagents.messages)} msgs · ${usd(report.subagents.costUsd)}`,
   );
