@@ -29,6 +29,11 @@ prints a summary and writes `noetivus-report.json`. Other options:
 - a folder or `.jsonl` file as an argument to analyze specific sessions
 - `--help` for everything else
 
+The summary includes a "Claude Code" line: which Claude Code versions you ran,
+and why your cache was rebuilt (breaks, compaction, model switches, other).
+Claude Code 2.1.290 and newer compacts idle sessions on its own; if you are on
+an older version, the first recommendation is usually to update.
+
 ## 3. Send the file
 
 Send `noetivus-report.json` to the maintainer, plus two lines: roughly what
@@ -51,11 +56,30 @@ recommendations are no longer flagged, and warns when samples are small.
 Send both files and tell us whether the work got done as well as before.
 Lower cost only counts if it did.
 
+## Optional: the status line
+
+To see what your cached context would cost to rebuild, add this to
+`~/.claude/settings.json` (Claude Code 2.1.251 or newer):
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "node /path/to/noetivus/scripts/statusline.js"
+  }
+}
+```
+
+It shows the session cost, how long the cache stays warm, a warning shortly
+before an expensive cache expires, and what the next message costs once it is
+cold. It reads only what Claude Code passes to it and sends nothing.
+
 ## What the file contains, and what it does not
 
 Contains: token counts by type, estimated cost at API list prices, models used,
 tool names with call counts and output sizes, read and re-read counts,
-subagent share, prompt size percentiles, cache rebuild counts, the five most
+subagent share, prompt size percentiles, cache rebuild counts and their likely
+causes, the range of Claude Code versions you ran, the five most
 expensive sessions by date, and the recommendations and signals the report
 raises.
 
