@@ -151,7 +151,8 @@
     <nav aria-label="Main">
       <a href="#report">Report</a>
       <a href="#privacy" class="hide-sm">Privacy</a>
-      <a href="#pilot">Team pilot</a>
+      <a href="#readout">Free readout</a>
+      <a href="#pilot" class="hide-sm">Team pilot</a>
       <a href="https://github.com/Cofson/noetivus">GitHub</a>
     </nav>
   </header>
@@ -162,7 +163,7 @@
       <p class="lede">Noetivus reads the session transcripts Claude Code already keeps on your machine. It calls no model, makes no network requests and changes nothing. You get a report, concrete changes to try, and a before/after comparison.</p>
       <div class="actions">
         <a class="btn btn-primary" href="#install">Run it on your machine</a>
-        <a class="btn btn-plain" href="#pilot">Run a pilot with your team</a>
+        <a class="btn btn-plain" href="#readout">Get a free readout</a>
       </div>
     </div>
 
@@ -259,6 +260,19 @@ node scripts/claude-report.js --days 30</code></pre>
         <p>In early tests with three developers, re-caching large sessions after breaks of more than an hour was the largest avoidable item for all three: 18% to 43% of their cost, as an upper bound.</p>
         <p>No before/after comparison has been completed yet, so Noetivus claims no savings. The team pilot is how that gets measured.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="row" id="readout">
+    <h2>Get a free 15-minute readout</h2>
+    <div class="body">
+      <p>Not sure it is worth a pilot? Send one anonymized share file and get a 15-minute call that walks through where your Claude Code spend goes and which item looks avoidable. Free, no obligation.</p>
+      <ol class="weeks">
+        <li><div class="when">1<span>Run</span></div><div><code>node scripts/claude-report.js --days 30 --share share.json</code> on your machine. Open the file first if you like: it is plain JSON with no prompts, responses, paths or project names.</div></li>
+        <li><div class="when">2<span>Send</span></div><div>Email the file to <a href="mailto:hello@noetivus.com?subject=Noetivus%20readout">hello@noetivus.com</a>, with a line on your plan (seats, API, Bedrock or Google Cloud).</div></li>
+        <li><div class="when">3<span>Talk</span></div><div>A 15-minute call on what the report shows. If one item looks worth measuring, the team pilot below is the next step.</div></li>
+      </ol>
+      <a class="btn btn-primary" href="mailto:hello@noetivus.com?subject=Noetivus%20readout">Email the share file</a>
     </div>
   </section>
 
