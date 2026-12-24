@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code adoption sprint · Noetivus</title>
+<meta name="description" content="A two-week, fixed-price sprint that gives an engineering team a shared Claude Code setup, a spec-first flow for expensive features, and a measured before/after of cost and usage.">
+<meta property="og:title" content="Claude Code adoption sprint">
+<meta property="og:description" content="Two weeks, EUR 5,000 fixed: a shared Claude Code setup, spec-first on one real feature, and a before/after report.">
+<meta property="og:url" content="https://noetivus.com/sprint/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4f6f7;
+    --ink: #14202e;
+    --muted: #556272;
+    --rule: #ccd4dc;
+    --cobalt: #2c50cf;
+    --cobalt-deep: #1d3aa6;
+    --amber: #9a6512;
+    --amber-wash: #f6ecd9;
+    --term: #1a2533;
+    --term-text: #dfe6ee;
+    --term-dim: #8fa0b3;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 18px/1.55 var(--sans);
+  }
+  a { color: var(--cobalt); text-underline-offset: 3px; }
+  a:hover { color: var(--cobalt-deep); }
+  :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; border-radius: 2px; }
+  code { font-family: var(--mono); font-size: .86em; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  /* Top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; }
+  .top nav { display: flex; gap: 22px; font-size: 16px; }
+  .top nav a { color: var(--ink); text-decoration: none; }
+  .top nav a:hover { color: var(--cobalt); text-decoration: underline; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; padding: 56px 0 72px; }
+  h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    margin: 0 0 24px;
+    max-width: 14ch;
+  }
+  .lede { font-size: 20px; color: var(--muted); max-width: 34em; margin: 0 0 32px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+  .btn {
+    display: inline-block; padding: 13px 20px; border-radius: 6px; font-weight: 500;
+    text-decoration: none; font-size: 17px; border: 2px solid var(--ink);
+  }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { background: var(--cobalt-deep); border-color: var(--cobalt-deep); color: #fff; }
+  .btn-plain { color: var(--ink); }
+  .btn-plain:hover { color: var(--cobalt-deep); border-color: var(--cobalt-deep); }
+
+  /* The hero object: the measure loop as three terminal steps */
+  .loop { background: var(--term); color: var(--term-text); border-radius: 10px; padding: 8px 0; font: 400 14.5px/1.6 var(--mono); }
+  .loop ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .loop li { counter-increment: step; padding: 18px 24px 18px 64px; position: relative; }
+  .loop li + li { border-top: 1px solid #2c3a4c; }
+  .loop li::before {
+    content: counter(step); position: absolute; left: 24px; top: 18px;
+    width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--term-dim);
+    color: var(--term-dim); font-size: 12px; line-height: 21px; text-align: center;
+  }
+  .loop .what { font-family: var(--sans); font-size: 15.5px; color: #fff; display: block; margin-bottom: 6px; font-weight: 500; }
+  .loop .cmd { color: var(--term-text); white-space: pre-wrap; word-break: break-word; }
+  .loop .cmd::before { content: "$ "; color: var(--term-dim); }
+  .loop .note { color: var(--term-dim); display: block; margin-top: 4px; font-family: var(--sans); font-size: 14px; }
+
+  /* Spec-sheet sections */
+  .sheet > .row:first-child { border-top: 1px solid var(--rule); }
+  .row { display: grid; grid-template-columns: 260px 1fr; gap: 40px; padding: 56px 0; border-bottom: 1px solid var(--rule); }
+  .row h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; margin: 0; font-weight: 700; }
+  .row .body { max-width: 680px; }
+  .row .body > p:first-child { margin-top: 0; }
+  .row p { margin: 0 0 16px; }
+
+  dl.facts { margin: 0; }
+  dl.facts div { padding: 14px 0; border-top: 1px solid var(--rule); }
+  dl.facts div:first-child { border-top: 0; padding-top: 0; }
+  dl.facts dt { font-weight: 700; margin-bottom: 4px; }
+  dl.facts dd { margin: 0; color: var(--muted); }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .split h3 { font-size: 17px; margin: 0 0 10px; }
+  .split ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .split li { margin-bottom: 6px; }
+
+  .honest { background: var(--amber-wash); border-left: 4px solid var(--amber); padding: 20px 24px; border-radius: 0 6px 6px 0; }
+  .honest p:last-child { margin-bottom: 0; }
+
+  pre.install {
+    background: var(--term); color: var(--term-text); font: 400 14.5px/1.7 var(--mono);
+    padding: 20px 24px; border-radius: 8px; overflow-x: auto; margin: 0 0 16px;
+  }
+
+  ol.weeks { list-style: none; padding: 0; margin: 0 0 28px; counter-reset: wk; }
+  ol.weeks li { display: grid; grid-template-columns: 112px 1fr; gap: 20px; padding: 14px 0; border-top: 1px solid var(--rule); }
+  ol.weeks li:first-child { border-top: 0; padding-top: 0; }
+  ol.weeks .when { font-weight: 700; }
+  ol.weeks .when span { display: block; font-weight: 400; color: var(--muted); font-size: 15px; }
+
+  .terms { border: 2px solid var(--ink); border-radius: 8px; padding: 22px 24px; margin: 24px 0 0; }
+  .terms .price { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; display: block; margin-bottom: 4px; }
+  .terms p { margin: 0 0 14px; }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 28px; }
+    .row { grid-template-columns: 1fr; gap: 18px; padding: 40px 0; }
+    .split { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    .top nav { gap: 14px; font-size: 15px; }
+    .top nav .hide-sm { display: none; }
+    ol.weeks li { grid-template-columns: 1fr; gap: 4px; }
+    .loop li { padding-left: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .lead2 { font-size: 20px; color: var(--muted); max-width: 36em; margin: 0 0 28px; }
+  .hero1 { padding: 48px 0 56px; max-width: 820px; }
+  .hero1 h1 { max-width: 18ch; }
+  .facts-inline { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 30px; padding: 0; list-style: none; font-size: 17px; }
+  .facts-inline li { border-left: 3px solid var(--cobalt); padding-left: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Noetivus home">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="15" width="7" height="14" rx="1.5" fill="#556272"/><rect x="13" y="8" width="7" height="21" rx="1.5" fill="#14202e"/><rect x="23" y="3" width="6" height="26" rx="1.5" fill="#2c50cf"/></svg>
+      Noetivus
+    </a>
+    <nav aria-label="Main">
+      <a href="/">Tool</a>
+      <a href="#scope">What you get</a>
+      <a href="#terms" class="hide-sm">Price</a>
+      <a href="https://github.com/Cofson/noetivus" class="hide-sm">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero1">
+    <h1>Claude Code adoption sprint</h1>
+    <p class="lead2">Two weeks with your engineering team: a shared Claude Code setup that fits how you work, a spec-first flow on one feature where rework is expensive, and a before/after measurement of cost and usage.</p>
+    <ul class="facts-inline">
+      <li>2 weeks, remote</li>
+      <li>EUR 5,000 fixed</li>
+      <li>Two slots in January 2027</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn-primary" href="mailto:filip@noetivus.com?subject=Claude%20Code%20adoption%20sprint">Book a 20-minute call</a>
+      <a class="btn btn-plain" href="#scope">See the scope</a>
+    </div>
+  </section>
+</div>
+
+<main class="wrap sheet">
+  <section class="row" id="who">
+    <h2>Who it is for</h2>
+    <div class="body">
+      <p>Engineering teams of roughly 10 to 200 people that use Claude Code, or are rolling it out, and want it to be consistent across the team, measurable, and less wasteful.</p>
+      <p>Typical starting points: every developer has their own setup, nobody can say what the agents cost per feature, or the agent keeps building something slightly different from what was meant.</p>
+    </div>
+  </section>
+
+  <section class="row" id="scope">
+    <h2>What happens in the two weeks</h2>
+    <div class="body">
+      <ol class="weeks">
+        <li><div class="when">Day 1<span>Kick-off</span></div><div>A call and a look at how the team works today: repositories, review flow, and the current Claude Code setup. Baseline measurement starts.</div></li>
+        <li><div class="when">Week 1<span>Setup</span></div><div>A shared setup that fits the team: project instructions (CLAUDE.md), skills and commands for repeated tasks, review steps and permission settings. Delivered as pull requests your team reviews and merges.</div></li>
+        <li><div class="when">Week 2<span>Spec-first</span></div><div>One real feature where rework is expensive goes through spec-council: draft, multi-agent review, lock, cost estimate, implementation, check against the spec, and actual cost.</div></li>
+        <li><div class="when">End<span>Report</span></div><div>A written report on what changed and what cost and usage looked like before and after, with the limits of a two-week measurement stated plainly. A closing call. The setup and the method stay with your team.</div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="row" id="data">
+    <h2>Your data</h2>
+    <div class="body">
+      <p>Measurement uses Noetivus, which reads the transcripts Claude Code keeps on each developer's machine and makes no network requests. Share files are anonymized: no prompts, responses, file paths or project names. Your team decides what, if anything, leaves its machines.</p>
+    </div>
+  </section>
+
+  <section class="row" id="honest">
+    <h2>What it is not</h2>
+    <div class="body">
+      <div class="honest">
+        <p>No savings are promised. The report states what was measured, including when a change did not help.</p>
+        <p>Ongoing support after the sprint is not included; it can be agreed separately. No work on production systems.</p>
+        <p>These are the first sprints: I am taking on two teams in January, so there are no past client results to show yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" id="who-runs">
+    <h2>Who runs it</h2>
+    <div class="body">
+      <p>Filip Dimitrijević: about ten years as a technical product and program manager on protocol and infrastructure teams (IOG/Cardano, Parity/Polkadot, Matter Labs/zkSync, Institute of Free Technology), and maintainer of the open-source tools the sprint uses, <a href="/">Noetivus</a> and <a href="https://github.com/Cofson/spec-council">spec-council</a>.</p>
+    </div>
+  </section>
+
+  <section class="row" id="terms">
+    <h2>Price and next step</h2>
+    <div class="body">
+      <div class="terms">
+        <span class="price">EUR 5,000</span>
+        <p>Fixed price for the two-week sprint, excluding VAT, invoiced by Filip's registered company. Two slots in January 2027.</p>
+        <a class="btn btn-primary" href="mailto:filip@noetivus.com?subject=Claude%20Code%20adoption%20sprint">Email filip@noetivus.com</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="wrap">
+  <footer>
+    <span>Noetivus is open source (Apache-2.0), maintained by Filip Dimitrijević.</span>
+    <span><a href="/">Noetivus</a> &nbsp; <a href="https://github.com/Cofson/noetivus">Source</a> &nbsp; <a href="https://x.com/noetivus">@noetivus on X</a></span>
+  </footer>
+</div>
+</body>
+</html>
