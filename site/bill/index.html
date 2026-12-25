@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Coffee Break Bill</title>
+<meta name="description" content="Turn your local Claude Code cost report into a receipt: what coming back to large sessions after breaks cost you, and what to do about it. Runs in your browser.">
+<meta property="og:description" content="Turn your local Claude Code cost report into a receipt: what coming back to large sessions after breaks cost you, and what to do about it. Runs in your browser.">
+<meta property="og:url" content="https://noetivus.com/bill/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14202e;--blue:#2c50cf;--pale:#dfe6fb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blue);color:#fff;font:18px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.b{padding:clamp(28px,4vw,56px) max(5vw,16px,calc(50vw - 540px))}
+h1,h2,p,ol{margin:0}h1,h2{font-weight:800;letter-spacing:-.025em;line-height:1.05;text-wrap:balance}h1{font-size:clamp(38px,5.2vw,58px)}h2{font-size:clamp(26px,3.2vw,36px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero p{margin-top:18px;max-width:34em}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+button,.file{font-family:inherit;font-size:17px;font-weight:700;line-height:1.2;border:2px solid #fff;border-radius:6px;padding:14px 20px;cursor:pointer;background:none;color:#fff;min-height:48px}
+.file{background:#fff;color:var(--ink);display:inline-block}.file input{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,.file:focus-within{outline:3px solid #ffd166;outline-offset:3px}
+#msg{font-size:16px;min-height:1.5em}
+.r{background:#fff;color:var(--ink);font:15px/1.45 "IBM Plex Mono",ui-monospace,monospace;padding:34px 26px 40px;filter:drop-shadow(0 14px 0 #1d3aa6);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),95% 100%,90% calc(100% - 12px),85% 100%,80% calc(100% - 12px),75% 100%,70% calc(100% - 12px),65% 100%,60% calc(100% - 12px),55% 100%,50% calc(100% - 12px),45% 100%,40% calc(100% - 12px),35% 100%,30% calc(100% - 12px),25% 100%,20% calc(100% - 12px),15% 100%,10% calc(100% - 12px),5% 100%,0 calc(100% - 12px))}
+.r header{text-align:center;padding-bottom:14px;border-bottom:2px dashed #8a97a6}.r header b{display:block;font:800 25px/1.15 "Schibsted Grotesk",sans-serif}
+.l{display:flex;justify-content:space-between;gap:16px;padding-top:11px}.l span:last-child{white-space:nowrap}
+.t{border-top:2px dashed #8a97a6;margin-top:16px;padding-top:12px;font:800 clamp(24px,3vw,30px)/1.1 "Schibsted Grotesk",sans-serif;display:flex;justify-content:space-between;gap:12px}
+.r p{margin:12px 0 0;font-size:14px}.r .big{font-weight:600;font-size:16px}
+.how{background:var(--pale);color:var(--ink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}.how ol,.how ul{padding-left:22px;margin:16px 0 0}.how li{margin-bottom:10px}
+code{font:15px/1.5 "IBM Plex Mono",monospace;overflow-wrap:anywhere;background:#fff;padding:2px 6px;border-radius:4px}
+.end{background:var(--ink)}.end p{margin:12px 0 0;max-width:46em}.end a{color:#fff}
+@media(max-width:800px){.hero,.how{grid-template-columns:minmax(0,1fr)}body{font-size:17px}}
+</style></head><body>
+<main><section class="b hero"><div><h1>What did your coffee breaks cost in Claude Code?</h1>
+<p>Come back to a large session after a long break and Claude Code may have to load the whole conversation again. You pay for that. This shows how much.</p>
+<div class="act"><label class="file">Open my report file<input type="file" id="file" accept=".json,application/json"></label><button id="copy">Copy my result</button></div>
+<p id="msg" role="status">Showing sample numbers. Your file is read in this browser and is not uploaded.</p></div>
+<div class="r" id="bill"></div></section>
+<section class="b how"><div><h2>Get your report file</h2><ol><li>Download the free tool: <code>git clone https://github.com/Cofson/noetivus.git</code></li><li>In that folder, run <code>node scripts/claude-report.js --days 30 --share share.json</code></li><li>Open <code>share.json</code> above.</li></ol></div>
+<div><h2>Lower the bill</h2><ul id="tips"></ul></div></section>
+<section class="b end"><h2>Is the whole team paying this?</h2><p>Send your file to filip@noetivus.com for a free 15-minute readout. It holds no prompts, answers, file paths or project names.</p><p><a href="/">Noetivus</a> is open source and not affiliated with Anthropic. · <a href="/sprint/">Team sprint</a></p></section></main>
+<script>{
+const $=i=>document.getElementById(i),usd=v=>'$'+Number(v).toFixed(2),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sample={period:'Sample, 30 days',total:240,count:14,bill:48,old:29,off:6};let cur=sample,isSample=true;
+function read(r){const a=r?.analysis?.cacheRebuilds,t=r?.costUsd?.total;if(!a||!(t>0)||!Number.isFinite(a.avoidableUsd))throw 0;
+ const n=v=>Number.isFinite(v)?v:0;return{period:n(r.totals?.sessions)+' sessions',total:t,count:n(a.afterIdle),bill:a.avoidableUsd,old:n(a.idleCompaction?.oldVersion?.avoidableUsd),off:n(a.idleCompaction?.eligible?.avoidableUsd)}}
+function draw(d){const rest=Math.max(0,d.bill-d.old-d.off),share=Math.round(d.bill/d.total*100),L=(a,b)=>`<div class="l"><span>${a}</span><span>${b}</span></div>`;
+$('bill').innerHTML=`<header><b>Coffee Break Bill</b>${esc(d.period)}</header>`+L('Claude Code, total',usd(d.total))+L('Returns to a cold session',Math.round(d.count))+L('Can go if you update',usd(d.old))+L('Fix installed, did not run',usd(d.off))+L('Not covered by the fix',usd(rest))+`<div class="t"><span>Breaks, up to</span><span>${usd(d.bill)}</span></div><p class="big">${share}% of the total</p><p>At API list prices. On a seat plan this is quota used, not money billed.</p>`;
+const tips=[];if(d.old>0)tips.push('Update Claude Code. Since version 2.1.290 it shortens long idle sessions by itself.');if(d.off>0)tips.push('Check that idle compaction is on, and that your laptop stays awake during breaks.');if(rest>0)tips.push('After a long break, start a new session with a short summary.');if(!tips.length)tips.push('Nothing to fix here. Your breaks are close to free.');$('tips').innerHTML=tips.map(t=>`<li>${t}</li>`).join('')}
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{cur=read(JSON.parse(await f.text()));isSample=false;draw(cur);$('msg').textContent='This is your bill. The file stayed in this browser.'}catch{$('msg').textContent='That file is not a Noetivus report. Run step 2 below and open share.json.'}e.target.value=''});
+$('copy').addEventListener('click',async()=>{const s=`${isSample?'(Sample numbers) ':''}My breaks cost up to ${usd(cur.bill)} in Claude Code, ${Math.round(cur.bill/cur.total*100)}% of my total at API prices. Yours? noetivus.com`;try{await navigator.clipboard.writeText(s);$('msg').textContent='Copied: '+s}catch{$('msg').textContent=s}});
+draw(cur);
+}</script></body></html>

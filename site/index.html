@@ -152,8 +152,8 @@
       <a href="#report">Report</a>
       <a href="#privacy" class="hide-sm">Privacy</a>
       <a href="#readout">Free readout</a>
-      <a href="#pilot" class="hide-sm">Team pilot</a>
       <a href="/sprint/">Team sprint</a>
+      <a href="/bill/" class="hide-sm">Break bill</a>
       <a href="https://github.com/Cofson/noetivus">GitHub</a>
       <a href="https://x.com/noetivus" class="hide-sm">X</a>
     </nav>
@@ -260,7 +260,7 @@ node scripts/claude-report.js --days 30</code></pre>
     <div class="body">
       <div class="honest">
         <p>In early tests with three developers, re-caching large sessions after breaks of more than an hour was the largest avoidable item for all three: 18% to 43% of their cost, as an upper bound.</p>
-        <p>No before/after comparison has been completed yet, so Noetivus claims no savings. The team pilot is how that gets measured.</p>
+        <p>No before/after comparison has been completed yet, so Noetivus claims no savings. The team sprint measures it for your team, again on day 30.</p>
       </div>
     </div>
   </section>
@@ -268,38 +268,20 @@ node scripts/claude-report.js --days 30</code></pre>
   <section class="row" id="readout">
     <h2>Get a free 15-minute readout</h2>
     <div class="body">
-      <p>Not sure it is worth a pilot? Send one anonymized share file and get a 15-minute call that walks through where your Claude Code spend goes and which item looks avoidable. Free, no obligation.</p>
+      <p>Not sure where your spend goes? Send one anonymized share file and get a 15-minute call that walks through where your Claude Code spend goes and which item looks avoidable. Free, no obligation.</p>
       <ol class="weeks">
         <li><div class="when">1<span>Run</span></div><div><code>node scripts/claude-report.js --days 30 --share share.json</code> on your machine. Open the file first if you like: it is plain JSON with no prompts, responses, paths or project names.</div></li>
-        <li><div class="when">2<span>Send</span></div><div>Email the file to <a href="mailto:hello@noetivus.com?subject=Noetivus%20readout">hello@noetivus.com</a>, with a line on your plan (seats, API, Bedrock or Google Cloud).</div></li>
-        <li><div class="when">3<span>Talk</span></div><div>A 15-minute call on what the report shows. If one item looks worth measuring, the team pilot below is the next step.</div></li>
+        <li><div class="when">2<span>Send</span></div><div>Email the file to <a href="mailto:filip@noetivus.com?subject=Noetivus%20readout">filip@noetivus.com</a>, with a line on your plan (seats, API, Bedrock or Google Cloud).</div></li>
+        <li><div class="when">3<span>Talk</span></div><div>A 15-minute call on what the report shows. If one item looks worth fixing, the <a href="/sprint/">team sprint</a> is the next step.</div></li>
       </ol>
-      <a class="btn btn-primary" href="mailto:hello@noetivus.com?subject=Noetivus%20readout">Email the share file</a>
-    </div>
-  </section>
-
-  <section class="row" id="pilot">
-    <h2>Run a pilot with your team</h2>
-    <div class="body">
-      <p>Three weeks, one or two changes, and a measured before/after with a check that the work still got done. Run by the maintainer, with your team's data staying anonymized.</p>
-      <ol class="weeks">
-        <li><div class="when">Week 0<span>Baseline</span></div><div>Each developer runs one command and sends one share file, or an admin turns on Claude Code's OpenTelemetry export. A 30-minute call to walk through the report and pick the changes.</div></li>
-        <li><div class="when">Weeks 1–2<span>Try</span></div><div>Work as usual with the agreed changes. Note anything that got worse.</div></li>
-        <li><div class="when">Week 3<span>Measure</span></div><div>The report runs again for the trial period, plus three questions to each developer: did the work get done as well, did the changes cost time, would you keep them. A results call and a written report.</div></li>
-      </ol>
-      <p>Success is agreed before week 0: cost per session and per message down 15% or more, no developer reporting worse quality or speed, and at least one change the team wants to keep. If cost drops but quality suffers, the pilot did not succeed.</p>
-      <div class="terms">
-        <span class="price">USD 2,000</span>
-        <p>Design-partner price for the three-week pilot, for the first teams. In return, we may publish the anonymized results; your company is named only if you agree.</p>
-        <a class="btn btn-primary" href="mailto:hello@noetivus.com?subject=Noetivus%20team%20pilot">Email hello@noetivus.com</a>
-      </div>
+      <a class="btn btn-primary" href="mailto:filip@noetivus.com?subject=Noetivus%20readout">Email the share file</a>
     </div>
   </section>
 
   <section class="row" id="sprint">
     <h2>Roll it out with your team</h2>
     <div class="body">
-      <p>A two-week Claude Code adoption sprint: a shared setup that fits how your team works, spec-first on one real feature, and a before/after report. EUR 5,000 fixed, two slots in January.</p>
+      <p>After the free readout: a two-week sprint that gives your team one shared Claude Code setup, one real feature built with it, and a before/after report, measured again on day 30. EUR 5,000 fixed, two slots in January.</p>
       <a class="btn btn-plain" href="/sprint/">See the sprint</a>
     </div>
   </section>
@@ -316,7 +298,7 @@ node scripts/claude-report.js --days 30</code></pre>
 <div class="wrap">
   <footer>
     <span>Noetivus is open source (Apache-2.0), maintained by Filip Dimitrijević.</span>
-    <span><a href="https://github.com/Cofson/noetivus">Source</a> &nbsp; <a href="https://github.com/Cofson/noetivus/blob/main/PILOT.md">Pilot details</a> &nbsp; <a href="https://github.com/Cofson/noetivus/blob/main/LIMITATIONS.md">Known limits</a> &nbsp; <a href="https://x.com/noetivus">@noetivus on X</a></span>
+    <span><a href="https://github.com/Cofson/noetivus">Source</a> &nbsp; <a href="/bill/">Coffee Break Bill</a> &nbsp; <a href="https://github.com/Cofson/noetivus/blob/main/LIMITATIONS.md">Known limits</a> &nbsp; <a href="https://x.com/noetivus">@noetivus on X</a></span>
   </footer>
 </div>
 </body>
