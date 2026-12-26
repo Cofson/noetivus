@@ -3,6 +3,12 @@
 Find out where your Claude Code tokens and money go, get concrete changes to
 try, and measure whether they helped.
 
+> **The question it answers:** Where do the tokens and money go, and did a change help?
+>
+> Part of a [set of open-source tools](https://github.com/Cofson) for checking the work before you trust it.
+
+**Status:** beta, Claude Code only. No savings are claimed yet; see [early results](#early-results).
+
 Noetivus reads the session transcripts Claude Code already keeps on your
 machine. It calls no model, makes no network requests and changes nothing. It
 prints a report and can write an anonymized JSON file that is safe to share:
@@ -80,8 +86,8 @@ node scripts/claude-report.js --merge dev-*.json --share team.json
 ```
 
 The team report has per-member rows and per-member cost checks, and works
-with `--compare`. [PILOT.md](PILOT.md) describes a three-week team pilot,
-including a privacy section for a security review. For developers who should
+with `--compare`. [PILOT.md](PILOT.md) is a three-week measurement plan a team
+can run on its own, including a privacy section for a security review. For developers who should
 not clone the repository, `npm run bundle` builds one dependency-free file,
 `dist/noetivus-report.mjs`.
 
@@ -108,7 +114,7 @@ node scripts/claude-report.js --all \
 `--cwd` can be repeated (git worktrees), and only matching messages are
 counted. With a filter, `--json` adds a per-session list; the fields other
 tools can rely on are in [docs/json-contract.md](docs/json-contract.md).
-spec-council's `actual` command uses this to compare a build's estimate with
+[spec-council](https://github.com/Cofson/spec-council)'s `actual` command uses this to compare a build's estimate with
 what it really cost.
 
 ## Early results
@@ -186,7 +192,21 @@ Documentation: [review baseline](docs/REVIEW.md),
 
 </details>
 
+## The toolset
+
+Five separate tools with one idea behind them: check the work before you trust it. Each shows its evidence, says what it does not know, and leaves the decision to a person.
+
+| Tool | Question it answers | What it does |
+|---|---|---|
+| [spec-council](https://github.com/Cofson/spec-council) | Did we build what we meant, and what will it cost? | Turns an idea into a reviewed, locked spec, estimates the build, then checks the code against it |
+| [code-council](https://github.com/Cofson/code-council) | What is wrong with this code? | Several AI reviewers with narrow roles, one merged report |
+| **noetivus** (this repository) | Where do the tokens and money go, and did a change help? | Local Claude Code cost report with before/after comparison |
+| [pq-council](https://github.com/Cofson/pq-council) | Who is ready for quantum computers, and what is the evidence? | Post-quantum readiness of crypto networks and financial institutions |
+| [launch-risk-radar](https://github.com/Cofson/launch-risk-radar) | What is known, and not known, about this new token? | Self-hosted research scanner for token launches |
+
+spec-council and noetivus also work together: spec-council estimates a build, noetivus measures what it really cost.
+
 ## License
 
 [Apache License 2.0](LICENSE). See also [SECURITY.md](SECURITY.md),
-[CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md). Built by [Filip Dimitrijević](https://github.com/Cofson).
