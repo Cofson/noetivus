@@ -1,5 +1,7 @@
 # Noetivus
 
+[![tests](https://github.com/Cofson/noetivus/actions/workflows/ci.yml/badge.svg)](https://github.com/Cofson/noetivus/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 Find out where your Claude Code tokens and money go, get concrete changes to
 try, and measure whether they helped.
 
