@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — pilot and tester docs
+## 1.0.0-beta.48
+
+The first version published as a GitHub release. It covers everything below.
+
+### Pilot and tester docs
 
 - PILOT.md: choice between the file path and the telemetry path
   (docs/otel.md), Claude Code 2.1.290+ recommended, settings changes first,
@@ -9,7 +13,7 @@
 - TESTERS.md: the "Claude Code" line in the summary, the optional status line,
   and the new fields in the shared file.
 
-## Unreleased — team report from OpenTelemetry (specs/otel-team-report.md)
+### Team report from OpenTelemetry (specs/otel-team-report.md)
 
 - claude-report `--otel FILE...`: reads Claude Code's `api_request` telemetry
   events (OTLP/JSON exports or receiver files) and prints the usual report;
@@ -28,7 +32,7 @@
   when compaction requests are already in the input.
 - docs/otel.md: setup with or without a collector.
 
-## Unreleased — status line (specs/statusline.md)
+### Status line (specs/statusline.md)
 
 - `scripts/statusline.js`: a Claude Code status line that prices Claude
   Code's own `prompt_cache` numbers: session cost, time left on the cache, a
@@ -37,7 +41,7 @@
   price when there is nothing reliable to price; prints an empty line on bad
   input.
 
-## Unreleased — Claude Code-aware report (specs/claude-code-aware-report.md)
+### Claude Code-aware report (specs/claude-code-aware-report.md)
 
 - claude-report: records the Claude Code version of each session (the
   `version` field on transcript entries) and reports the range, how many
@@ -66,14 +70,14 @@
 - `--merge`: nested analysis fields are summed field by field; the version
   range spans all members.
 
-## Unreleased — stdout fix
+### Stdout fix
 
 - claude-report: wait for stdout to drain before exiting. On macOS, writes to
   a pipe are asynchronous, so a `--json` report over 64 KB read by another
   program (e.g. spec-council's estimate) was cut short and arrived as invalid
   JSON. Affects `--json`, `--compare`, `--help` and the "no messages" note.
 
-## Unreleased — session filters (specs/session-filters.md)
+### Session filters (specs/session-filters.md)
 
 - claude-report: `--cwd PATH` (repeatable) keeps only messages whose working
   folder is PATH or inside it; paths are resolved to real paths before
@@ -92,7 +96,7 @@
 - Sessions that also have messages outside the filters are marked
   `partial: true`, and the text report says how many there were (REQ-005).
 
-## Unreleased — review consolidation
+### Review consolidation
 
 - Separate functional policy evaluation and explicit activation.
 - Reproducible paired functional experiment runner.
@@ -163,4 +167,4 @@
 
 ## Historical development
 
-The current package version is 1.0.0-beta.48. Earlier beta and RC documents are historical development notes, not evidence of a stable release. See `docs/history/` for the original records. No new release is declared by this consolidation.
+Earlier beta and RC documents are historical development notes, not evidence of a stable release. See `docs/history/` for the original records.
