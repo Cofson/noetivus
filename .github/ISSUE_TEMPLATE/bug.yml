@@ -1,0 +1,32 @@
+name: Bug or wrong result
+description: Something failed, or Noetivus reported something that is not right
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not paste prompts, transcripts, file paths or unredacted reports. The anonymized `--share` file is safe to attach."
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Command you ran"
+      placeholder: "node scripts/claude-report.js --days 30"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: "Claude Code version and Node.js version"
+      placeholder: "claude --version, node --version"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or error message
+      render: text

@@ -22,7 +22,7 @@ Historical benchmark entrypoints are retained; their scoring is not equivalent.
 
 ## Documentation
 
-Use REVIEW.md, validation-runbook.md, private-beta.md, functional-runtime.md
+Use REVIEW.md, validation-runbook.md, functional-runtime.md
 and the root LIMITATIONS.md as current guides. Numbered beta notes and release
 notes live in docs/history/ as records, not current operational instructions.
 
