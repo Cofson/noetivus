@@ -9,7 +9,7 @@ try, and measure whether they helped.
 >
 > Part of a [set of open-source tools](https://github.com/Cofson) for checking the work before you trust it.
 
-**Status:** beta, Claude Code only. No savings are claimed yet; see [early results](#early-results).
+**Status:** 1.0, Claude Code only. No savings are claimed yet; see [early results](#early-results).
 
 Noetivus reads the session transcripts Claude Code already keeps on your
 machine. It calls no model, makes no network requests and changes nothing. It
@@ -22,7 +22,10 @@ cd noetivus
 node scripts/claude-report.js --days 30
 ```
 
-Node.js 18 or newer. No install step: the report has no dependencies.
+Node.js 18 or newer. No install step: the report has no dependencies. Without
+git, download `noetivus-report.mjs` from the
+[latest release](https://github.com/Cofson/noetivus/releases/latest) and run
+`node noetivus-report.mjs --days 30` with the same options.
 
 ![Noetivus report on invented sessions: cost by cache type, then the largest recommendation with its evidence, upper bound and caveat](docs/images/report.png)
 
@@ -98,9 +101,11 @@ node scripts/claude-report.js --merge dev-*.json --share team.json
 
 The team report has per-member rows and per-member cost checks, and works
 with `--compare`. [PILOT.md](PILOT.md) is a three-week measurement plan a team
-can run on its own, including a privacy section for a security review. For developers who should
-not clone the repository, `npm run bundle` builds one dependency-free file,
-`dist/noetivus-report.mjs`.
+can run on its own, including a privacy section for a security review. Developers who should
+not clone the repository can download the single dependency-free file
+`noetivus-report.mjs` from the
+[latest release](https://github.com/Cofson/noetivus/releases/latest), with its
+SHA-256 checksum, or build it with `npm run bundle`.
 
 Teams that export Claude Code's OpenTelemetry events can skip the files: one
 person runs the report on the telemetry, per user or per team, and it includes

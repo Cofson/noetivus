@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.0
+
+The first stable version. What "stable" covers, and what it does not:
+
+- From here, command-line options and the JSON contract
+  (docs/json-contract.md, `schema_version` 1) follow semantic versioning:
+  removing or changing one means a major version; additions are minor.
+- Still Claude Code only. Costs are estimates at list prices, and no savings
+  are claimed until before-and-after comparisons show them.
+
+Changes since 1.0.0-beta.49:
+
+- Each published release now carries the single-file report
+  `noetivus-report.mjs` and its SHA-256 checksum, built and tested from the
+  release tag by `.github/workflows/release.yml`. README, TESTERS.md and
+  PILOT.md point to it.
+
 ## 1.0.0-beta.49
 
 - The header of the cost table lines up with its columns.

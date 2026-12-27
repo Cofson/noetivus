@@ -35,7 +35,8 @@ Claude API, Bedrock or Google Cloud they are the bill.
   session transcripts locally for a limited time (30 days by default, the
   `cleanupPeriodDays` setting), so the baseline covers at most that period.
   Developers need the single file `noetivus-report.mjs` (about 80 KB, no
-  dependencies).
+  dependencies), attached with its SHA-256 checksum to each
+  [release](https://github.com/Cofson/noetivus/releases/latest).
 - Telemetry: someone who can set Claude Code environment variables for the
   team (managed settings), and a machine the developers can reach for the
   receiver, or an existing OpenTelemetry Collector. The baseline starts on the
