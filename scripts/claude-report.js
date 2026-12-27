@@ -310,7 +310,7 @@ out.push(
       ]
     : []),
   "",
-  "                 tokens   share of tokens   share of cost",
+  "                       tokens   share of tokens   share of cost",
 );
 for (const [k, label] of [
   ["cachedRead", "cache reads"],
