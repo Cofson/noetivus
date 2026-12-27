@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-beta.49
+
+- The header of the cost table lines up with its columns.
+- `examples/demo-transcripts.js` writes invented sessions, so the report can be
+  tried without your own data. The README shows the start of that report.
+- Development tools and CI actions updated.
+
 ## 1.0.0-beta.48
 
 The first version published as a GitHub release. It covers everything below.
