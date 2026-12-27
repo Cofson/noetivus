@@ -24,6 +24,15 @@ node scripts/claude-report.js --days 30
 
 Node.js 18 or newer. No install step: the report has no dependencies.
 
+![Noetivus report on invented sessions: cost by cache type, then the largest recommendation with its evidence, upper bound and caveat](docs/images/report.png)
+
+*The start of a report on invented sessions. To try it without your own data:*
+
+```sh
+node examples/demo-transcripts.js demo
+node scripts/claude-report.js demo --days 30
+```
+
 ## What it shows
 
 - **Cost at API list prices** by model, cache type, tool and session, with
