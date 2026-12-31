@@ -4,14 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noetivus: know the cost before you build</title>
-<meta name="description" content="Plan, estimate and build with Claude Code inside a budget you approve. See where your Claude Code spend goes. Open source, runs locally.">
+<meta name="description" content="Estimate a Claude Code build before it starts, keep it inside a budget you approve, and see where your spend goes. Open source, runs locally.">
 <meta property="og:title" content="Noetivus: know the cost before you build">
 <meta property="og:description" content="Estimate an AI build before it starts, and keep Claude Code inside the budget while it runs.">
 <meta property="og:url" content="https://noetivus.com/">
+<meta property="og:image" content="https://noetivus.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@noetivus">
 <meta name="theme-color" content="#0E0F12">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://noetivus.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#0E0F12}
@@ -30,7 +37,7 @@ a{color:#3DD6B5}a:hover{color:#7FE8D1}
 <header style="max-width: 1200px; margin: 0 auto; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
 <div style="font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 20px; letter-spacing: -0.02em">noetivus<span style="color: #3DD6B5">.</span></div>
 <nav style="display: flex; gap: 28px; align-items: center; flex-wrap: wrap; font-size: 15px">
-<a href="mailto:filip@noetivus.com?subject=Free%20readout" style="background: #3DD6B5; color: #0E0F12; text-decoration: none; font-weight: 600; padding: 12px 18px; border-radius: 10px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Get a free readout</a>
+<a href="/docs/#readout" style="background: #3DD6B5; color: #0E0F12; text-decoration: none; font-weight: 600; padding: 12px 18px; border-radius: 10px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Get a free readout</a>
 </nav>
 </header>
 
@@ -39,8 +46,8 @@ a{color:#3DD6B5}a:hover{color:#7FE8D1}
 <div style="display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #3DD6B5; border: 1px solid #24433D; border-radius: 999px; padding: 6px 12px; margin-bottom: 24px">for Claude Code</div>
 <h1 style="margin: 0; font-size: clamp(40px, 5.2vw, 72px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700">Know the cost before you build.</h1>
 <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px">
-<a href="mailto:filip@noetivus.com?subject=Free%20readout" style="background: #3DD6B5; color: #0E0F12; text-decoration: none; font-weight: 600; font-size: 16px; padding: 14px 22px; border-radius: 12px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Get a free readout</a>
-<a href="/docs/" style="border: 1px solid #2A2E36; color: #E8EAED; text-decoration: none; font-weight: 500; font-size: 16px; padding: 14px 22px; border-radius: 12px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Run it locally</a>
+<a href="/docs/#readout" style="background: #3DD6B5; color: #0E0F12; text-decoration: none; font-weight: 600; font-size: 16px; padding: 14px 22px; border-radius: 12px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Get a free readout</a>
+<a href="/docs/#install" style="border: 1px solid #2A2E36; color: #E8EAED; text-decoration: none; font-weight: 500; font-size: 16px; padding: 14px 22px; border-radius: 12px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Run it locally</a>
 </div>
 </div>
 <div class="rise" style="flex: 1 1 460px; min-width: 0; background: #16181D; border: 1px solid #24272E; border-radius: 20px; padding: 28px">
@@ -49,15 +56,15 @@ a{color:#3DD6B5}a:hover{color:#7FE8D1}
 <span style="font-size: 13px; color: #3DD6B5">running</span>
 </div>
 <div style="display: flex; align-items: baseline; gap: 10px; margin-top: 20px; font-family: 'JetBrains Mono', monospace">
-<span style="font-size: 56px; font-weight: 600; letter-spacing: -0.03em">$2.94</span>
-<span style="font-size: 18px; color: #8A919C">of $4.08</span>
+<span style="font-size: 56px; font-weight: 600; letter-spacing: -0.03em">$0.79</span>
+<span style="font-size: 18px; color: #8A919C">of $1.10</span>
 </div>
 <div style="position: relative; height: 14px; background: #24272E; border-radius: 7px; margin-top: 18px">
 <div class="gauge-fill" style="position: absolute; left: 0; top: 0; bottom: 0; width: 72%; background: #3DD6B5; border-radius: 7px"></div>
 <div style="position: absolute; left: 80%; top: -6px; bottom: -6px; width: 2px; background: #E8B04B"></div>
 <div style="position: absolute; right: 0; top: -6px; bottom: -6px; width: 2px; background: #F06A5D"></div>
 </div>
-<div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: #8A919C; font-family: 'JetBrains Mono', monospace"><span>forecast $3.61</span><span style="color: #E8B04B">warn 80%</span></div>
+<div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: #8A919C; font-family: 'JetBrains Mono', monospace"><span>forecast $0.98</span><span style="color: #E8B04B">warn 80%</span></div>
 <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 14px">
 <div style="display: flex; justify-content: space-between; gap: 12px"><span>REQ-001 Add a task</span><span style="color: #3DD6B5">done</span></div>
 <div style="display: flex; justify-content: space-between; gap: 12px"><span>REQ-002 Mark as done</span><span style="color: #3DD6B5">done</span></div>
@@ -73,12 +80,12 @@ a{color:#3DD6B5}a:hover{color:#7FE8D1}
 <div style="font-family: 'JetBrains Mono', monospace; font-size: clamp(88px, 12vw, 160px); font-weight: 600; letter-spacing: -0.05em; line-height: 0.9; color: #3DD6B5">18–43%</div>
 </div>
 <div style="flex: 1 1 420px; min-width: 0">
-<h2 style="margin: 0; font-size: 36px; line-height: 1.15; letter-spacing: -0.02em">of spend goes to re-caching.</h2>
+<h2 style="margin: 0; font-size: 36px; line-height: 1.15; letter-spacing: -0.02em">of spend went to re-caching after breaks.</h2>
 <p style="margin: 12px 0 0; font-size: 14px; color: #8A919C; font-family: 'JetBrains Mono', monospace">early tests · 3 developers · upper bound</p>
 <div style="display: flex; height: 18px; border-radius: 9px; overflow: hidden; margin-top: 28px; background: #24272E">
-<div style="width: 43%; background: #3DD6B5"></div><div style="width: 25%; background: #3A4050"></div><div style="width: 20%; background: #2E333F"></div>
+<div style="width: 18%; background: #3DD6B5"></div><div style="width: 25%; background: #3DD6B5; opacity: 0.4"></div>
 </div>
-<div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: #8A919C; font-family: 'JetBrains Mono', monospace"><span><span style="color: #3DD6B5">■</span> re-caching</span><span>■ output</span><span>■ input and reads</span></div>
+<div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: #8A919C; font-family: 'JetBrains Mono', monospace"><span><span style="color: #3DD6B5">■</span> lowest: 18%</span><span><span style="color: #3DD6B5; opacity: 0.4">■</span> highest: 43%</span></div>
 </div>
 </div>
 </section>
@@ -95,10 +102,10 @@ a{color:#3DD6B5}a:hover{color:#7FE8D1}
 </div>
 <div style="background: #16181D; border: 1px solid #24272E; border-radius: 20px; padding: 28px">
 <div style="height: 160px; border-radius: 12px; background: #0E0F12; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px">
-<div style="display: flex; justify-content: space-between; align-items: center"><div style="height: 8px; width: 55%; background: #2E333F; border-radius: 4px"></div><span style="border: 1px solid #3DD6B5; color: #3DD6B5; border-radius: 999px; padding: 2px 8px">$0.25</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><div style="height: 8px; width: 55%; background: #2E333F; border-radius: 4px"></div><span style="border: 1px solid #3DD6B5; color: #3DD6B5; border-radius: 999px; padding: 2px 8px">$0.46</span></div>
 <div style="display: flex; justify-content: space-between; align-items: center"><div style="height: 8px; width: 45%; background: #2E333F; border-radius: 4px"></div><span style="border: 1px solid #3DD6B5; color: #3DD6B5; border-radius: 999px; padding: 2px 8px">$0.10</span></div>
-<div style="display: flex; justify-content: space-between; align-items: center"><div style="height: 8px; width: 60%; background: #2E333F; border-radius: 4px"></div><span style="border: 1px solid #3DD6B5; color: #3DD6B5; border-radius: 999px; padding: 2px 8px">$0.10</span></div>
-<div style="display: flex; justify-content: space-between; color: #E8EAED; border-top: 1px solid #24272E; padding-top: 10px"><span>P50</span><span>$1.63</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><div style="height: 8px; width: 60%; background: #2E333F; border-radius: 4px"></div><span style="border: 1px solid #3DD6B5; color: #3DD6B5; border-radius: 999px; padding: 2px 8px">$0.20</span></div>
+<div style="display: flex; justify-content: space-between; color: #E8EAED; border-top: 1px solid #24272E; padding-top: 10px"><span>P50</span><span>$0.76</span></div>
 </div>
 <div style="margin-top: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #3DD6B5">02</div>
 <div style="margin-top: 6px; font-size: 22px; font-weight: 600">Estimate</div>
@@ -118,7 +125,7 @@ a{color:#3DD6B5}a:hover{color:#7FE8D1}
 <div style="flex: 1 1 520px; min-width: 0; background: #0B0C0F; border: 1px solid #24272E; border-radius: 16px; overflow: hidden">
 <div style="display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid #1E2127"><span style="width: 12px; height: 12px; border-radius: 6px; background: #2E333F"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #2E333F"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #2E333F"></span></div>
 <div style="padding: 24px; font-family: 'JetBrains Mono', monospace; font-size: 14px; display: flex; flex-direction: column; gap: 14px">
-<div style="color: #8A919C; display: flex; justify-content: space-between; gap: 12px"><span>$ noetivus report</span><span style="color: #8A919C">5 builds · Dec 2026</span></div>
+<div style="color: #8A919C; display: flex; justify-content: space-between; gap: 12px"><span>$ node scripts/claude-report.js</span><span style="color: #8A919C">5 builds · Dec 2026</span></div>
 <div style="display: grid; grid-template-columns: 130px 1fr 48px; gap: 12px; align-items: center"><span>output</span><div style="height: 10px; width: 100%; min-width: 4px; background: #3DD6B5; border-radius: 5px"></div><span style="text-align: right">49%</span></div>
 <div style="display: grid; grid-template-columns: 130px 1fr 48px; gap: 12px; align-items: center"><span>cache writes</span><div style="height: 10px; width: 61%; min-width: 4px; background: #3A8F7E; border-radius: 5px"></div><span style="text-align: right">30%</span></div>
 <div style="display: grid; grid-template-columns: 130px 1fr 48px; gap: 12px; align-items: center"><span>cached reads</span><div style="height: 10px; width: 43%; min-width: 4px; background: #2F6B5F; border-radius: 5px"></div><span style="text-align: right">21%</span></div>
@@ -149,14 +156,14 @@ a{color:#3DD6B5}a:hover{color:#7FE8D1}
 
 <section style="background: #121418; border-top: 1px solid #1E2127; border-bottom: 1px solid #1E2127">
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 32px; display: flex; flex-direction: column; align-items: center; gap: 40px; text-align: center">
-<svg width="520" height="150" viewBox="0 0 520 150" style="max-width: 100%; height: auto" role="img" aria-label="Your laptop keeps the transcripts; nothing is sent out">
+<svg width="520" height="150" viewBox="0 0 520 150" style="max-width: 100%; height: auto" role="img" aria-label="Your transcripts stay on your laptop; the report sends nothing out">
 <rect x="20" y="20" width="200" height="120" rx="14" fill="#16181D" stroke="#3DD6B5" stroke-width="2"></rect>
 <rect x="44" y="48" width="120" height="8" rx="4" fill="#2E333F"></rect><rect x="44" y="68" width="150" height="8" rx="4" fill="#2E333F"></rect><rect x="44" y="88" width="96" height="8" rx="4" fill="#2E333F"></rect>
 <line x1="240" y1="80" x2="470" y2="80" stroke="#3A4050" stroke-width="2" stroke-dasharray="6 6"></line>
 <path d="M462 72 L476 80 L462 88" fill="none" stroke="#3A4050" stroke-width="2"></path>
 <path d="M340 60 L380 100 M380 60 L340 100" stroke="#F06A5D" stroke-width="4" stroke-linecap="round"></path>
 </svg>
-<h2 style="margin: 0; font-size: 40px; letter-spacing: -0.03em">Nothing leaves your machine.</h2>
+<h2 style="margin: 0; font-size: 40px; letter-spacing: -0.03em">Your transcripts stay on your machine.</h2>
 </div>
 </section>
 
@@ -165,9 +172,9 @@ a{color:#3DD6B5}a:hover{color:#7FE8D1}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; max-width: 900px; margin: 0 auto">
 <div style="background: #16181D; border: 2px solid #3DD6B5; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 12px">
 <div style="font-size: 15px; color: #3DD6B5; font-weight: 600">Free readout</div>
-<div style="font-family: 'JetBrains Mono', monospace; font-size: 48px; font-weight: 600">€0</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 48px; font-weight: 600">$0</div>
 <div style="font-size: 15px; color: #8A919C; font-family: 'JetBrains Mono', monospace">15-min readout</div>
-<a href="mailto:filip@noetivus.com?subject=Free%20readout" style="margin-top: auto; background: #3DD6B5; color: #0E0F12; text-decoration: none; font-weight: 600; padding: 14px 20px; border-radius: 12px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center">Get a readout</a>
+<a href="/docs/#readout" style="margin-top: auto; background: #3DD6B5; color: #0E0F12; text-decoration: none; font-weight: 600; padding: 14px 20px; border-radius: 12px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center">Get a free readout</a>
 </div>
 <div style="background: #16181D; border: 1px solid #24272E; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 12px">
 <div style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2">Need help rolling it out?</div>

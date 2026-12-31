@@ -5,28 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noetivus docs: measure what your Claude Code changes save</title>
 <meta name="description" content="Noetivus shows where your Claude Code tokens and money go, suggests concrete changes, and measures whether they helped. Open source, runs locally, makes no network requests.">
-<meta property="og:title" content="Noetivus">
+<meta property="og:title" content="Noetivus docs">
 <meta property="og:description" content="See where your Claude Code spend goes, change one thing, and measure whether it helped. Open source, runs locally.">
 <meta property="og:url" content="https://noetivus.com/docs/">
+<meta property="og:image" content="https://noetivus.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@noetivus">
+<meta name="theme-color" content="#0E0F12">
+<link rel="canonical" href="https://noetivus.com/docs/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #f4f6f7;
-    --ink: #14202e;
-    --muted: #556272;
-    --rule: #ccd4dc;
-    --cobalt: #2c50cf;
-    --cobalt-deep: #1d3aa6;
-    --amber: #9a6512;
-    --amber-wash: #f6ecd9;
-    --term: #1a2533;
-    --term-text: #dfe6ee;
-    --term-dim: #8fa0b3;
-    --sans: "Schibsted Grotesk", system-ui, sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --paper: #0E0F12;
+    --ink: #E8EAED;
+    --muted: #A9AFB8;
+    --rule: #24272E;
+    --cobalt: #3DD6B5;
+    --cobalt-deep: #7FE8D1;
+    --amber: #E8B04B;
+    --amber-wash: #1C1912;
+    --term: #16181D;
+    --term-text: #E8EAED;
+    --term-dim: #8A919C;
+    --sans: Inter, system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -45,7 +53,8 @@
 
   /* Top bar */
   .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; }
+  .brand { font-family: var(--mono); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+  .brand span { color: var(--cobalt); }
   .top nav { display: flex; gap: 22px; font-size: 16px; }
   .top nav a { color: var(--ink); text-decoration: none; }
   .top nav a:hover { color: var(--cobalt); text-decoration: underline; }
@@ -63,19 +72,19 @@
   .lede { font-size: 20px; color: var(--muted); max-width: 34em; margin: 0 0 32px; }
   .actions { display: flex; flex-wrap: wrap; gap: 14px; }
   .btn {
-    display: inline-block; padding: 13px 20px; border-radius: 6px; font-weight: 500;
-    text-decoration: none; font-size: 17px; border: 2px solid var(--ink);
+    display: inline-flex; align-items: center; min-height: 48px; padding: 13px 20px; border-radius: 12px; font-weight: 600;
+    text-decoration: none; font-size: 16px; border: 1px solid #2A2E36;
   }
-  .btn-primary { background: var(--ink); color: var(--paper); }
-  .btn-primary:hover { background: var(--cobalt-deep); border-color: var(--cobalt-deep); color: #fff; }
-  .btn-plain { color: var(--ink); }
+  .btn-primary { background: var(--cobalt); border-color: var(--cobalt); color: var(--paper); }
+  .btn-primary:hover { background: var(--cobalt-deep); border-color: var(--cobalt-deep); color: var(--paper); }
+  .btn-plain { color: var(--ink); font-weight: 500; }
   .btn-plain:hover { color: var(--cobalt-deep); border-color: var(--cobalt-deep); }
 
   /* The hero object: the measure loop as three terminal steps */
-  .loop { background: var(--term); color: var(--term-text); border-radius: 10px; padding: 8px 0; font: 400 14.5px/1.6 var(--mono); }
+  .loop { background: var(--term); border: 1px solid var(--rule); color: var(--term-text); border-radius: 20px; padding: 8px 0; font: 400 14.5px/1.6 var(--mono); }
   .loop ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
   .loop li { counter-increment: step; padding: 18px 24px 18px 64px; position: relative; }
-  .loop li + li { border-top: 1px solid #2c3a4c; }
+  .loop li + li { border-top: 1px solid var(--rule); }
   .loop li::before {
     content: counter(step); position: absolute; left: 24px; top: 18px;
     width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--term-dim);
@@ -90,7 +99,7 @@
   .sheet > .row:first-child { border-top: 1px solid var(--rule); }
   .row { display: grid; grid-template-columns: 260px 1fr; gap: 40px; padding: 56px 0; border-bottom: 1px solid var(--rule); }
   .row h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; margin: 0; font-weight: 700; }
-  .row .body { max-width: 680px; }
+  .row .body { max-width: 680px; min-width: 0; }
   .row .body > p:first-child { margin-top: 0; }
   .row p { margin: 0 0 16px; }
 
@@ -105,12 +114,12 @@
   .split ul { margin: 0; padding-left: 20px; color: var(--muted); }
   .split li { margin-bottom: 6px; }
 
-  .honest { background: var(--amber-wash); border-left: 4px solid var(--amber); padding: 20px 24px; border-radius: 0 6px 6px 0; }
+  .honest { background: var(--amber-wash); border-left: 4px solid var(--amber); padding: 20px 24px; border-radius: 0 12px 12px 0; }
   .honest p:last-child { margin-bottom: 0; }
 
   pre.install {
     background: var(--term); color: var(--term-text); font: 400 14.5px/1.7 var(--mono);
-    padding: 20px 24px; border-radius: 8px; overflow-x: auto; margin: 0 0 16px;
+    padding: 20px 24px; border-radius: 12px; border: 1px solid var(--rule); overflow-x: auto; margin: 0 0 16px;
   }
 
   ol.weeks { list-style: none; padding: 0; margin: 0 0 28px; counter-reset: wk; }
@@ -125,6 +134,8 @@
 
   footer { padding: 40px 0 56px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
   footer a { color: var(--muted); }
+  footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
+  pre.install .c { color: var(--term-dim); }
 
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 28px; }
@@ -145,15 +156,15 @@
 <div class="wrap">
   <header class="top">
     <a class="brand" href="/" aria-label="Noetivus home">
-      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="15" width="7" height="14" rx="1.5" fill="#556272"/><rect x="13" y="8" width="7" height="21" rx="1.5" fill="#14202e"/><rect x="23" y="3" width="6" height="26" rx="1.5" fill="#2c50cf"/></svg>
-      Noetivus
+      noetivus<span>.</span>
     </a>
     <nav aria-label="Main">
       <a href="#report">Report</a>
+      <a href="#estimate" class="hide-sm">Estimate</a>
       <a href="#privacy" class="hide-sm">Privacy</a>
       <a href="#readout">Free readout</a>
       <a href="#help">Get in touch</a>
-      <a href="https://github.com/Cofson/noetivus">GitHub</a>
+      <a href="https://github.com/Cofson/noetivus">Source</a>
       <a href="https://x.com/noetivus" class="hide-sm">X</a>
     </nav>
   </header>
@@ -229,6 +240,21 @@ node scripts/claude-report.js --days 30</code></pre>
     </div>
   </section>
 
+  <section class="row" id="estimate">
+    <h2>Estimate and budget before you build</h2>
+    <div class="body">
+      <p>spec-council, a sibling open-source project, covers the part before and during the build: a reviewed spec with requirement IDs, a P50/P90 cost estimate before any code is written, and a budget guard that stops Claude Code near the limit you approve.</p>
+      <pre class="install"><code>/plugin marketplace add cofson/spec-council
+/plugin install spec-council@cofson
+/spec-council:build "a todo app with status filters"</code></pre>
+      <p>The build stops after the estimate until you approve the cost. To track it live and stop it at the budget, from your terminal:</p>
+      <pre class="install"><code>pip install git+https://github.com/Cofson/spec-council
+spec-council budget specs/todo-app.md --set 1.10
+spec-council guard install    <span class="c"># then restart Claude Code</span></code></pre>
+      <p>Python 3.11 or newer, no API keys: reviews run through your local Claude Code. Estimates are ranges calibrated on five real builds so far, not quotes. <a href="https://github.com/Cofson/spec-council">spec-council on GitHub</a></p>
+    </div>
+  </section>
+
   <section class="row" id="privacy">
     <h2>What stays on your machine</h2>
     <div class="body">
@@ -270,10 +296,10 @@ node scripts/claude-report.js --days 30</code></pre>
       <p>Not sure where your spend goes? Send one anonymized share file and get a 15-minute call that walks through where your Claude Code spend goes and which item looks avoidable. Free, no obligation.</p>
       <ol class="weeks">
         <li><div class="when">1<span>Run</span></div><div><code>node scripts/claude-report.js --days 30 --share share.json</code> on your machine. Open the file first if you like: it is plain JSON with no prompts, responses, paths or project names.</div></li>
-        <li><div class="when">2<span>Send</span></div><div>Email the file to <a href="mailto:filip@noetivus.com?subject=Noetivus%20readout">filip@noetivus.com</a>, with a line on your plan (seats, API, Bedrock or Google Cloud).</div></li>
+        <li><div class="when">2<span>Send</span></div><div>Email the file to <a href="mailto:filip@noetivus.com?subject=Free%20readout">filip@noetivus.com</a>, with a line on your plan (seats, API, Bedrock or Google Cloud).</div></li>
         <li><div class="when">3<span>Talk</span></div><div>A 15-minute call on what the report shows. If one item looks worth fixing, we talk about how to fix it.</div></li>
       </ol>
-      <a class="btn btn-primary" href="mailto:filip@noetivus.com?subject=Noetivus%20readout">Email the share file</a>
+      <a class="btn btn-primary" href="mailto:filip@noetivus.com?subject=Free%20readout">Email the share file</a>
     </div>
   </section>
 
@@ -285,19 +311,12 @@ node scripts/claude-report.js --days 30</code></pre>
     </div>
   </section>
 
-  <section class="row" id="spec-council">
-    <h2>Estimate before you build</h2>
-    <div class="body">
-      <p>spec-council, a sibling open-source project, works before the code: a spec with requirement IDs, a multi-agent review, a token cost estimate as a P50/P90 range before any code is written, and a check of the diff against the spec, including scope creep.</p>
-      <p><a href="https://github.com/Cofson/spec-council">spec-council on GitHub</a></p>
-    </div>
-  </section>
 </main>
 
 <div class="wrap">
   <footer>
-    <span>Noetivus is open source (Apache-2.0), maintained by Filip Dimitrijević.</span>
-    <span><a href="https://github.com/Cofson/noetivus">Source</a> &nbsp; <a href="https://x.com/noetivus">@noetivus on X</a></span>
+    <span>Apache-2.0 · Filip Dimitrijević · Not affiliated with Anthropic</span>
+    <span class="links"><a href="/">Home</a><a href="https://github.com/Cofson/noetivus">Source</a><a href="https://x.com/noetivus">X</a><a href="mailto:filip@noetivus.com">filip@noetivus.com</a></span>
   </footer>
 </div>
 </body>
