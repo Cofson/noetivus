@@ -1,0 +1,21 @@
+# Noetivus
+
+> Open-source tools for Claude Code costs. The Noetivus report shows where Claude Code tokens and money went and measures whether a change helped. Its sibling project spec-council estimates a build before it starts (P50/P90) and stops Claude Code near a budget the user approves. Both run locally. The report calls no model and makes no network requests. Apache-2.0. Beta, Claude Code only, no savings claimed yet.
+
+Facts on this site are the same as on the human pages, written for agents. Numbers are upper bounds or small samples, and say so.
+
+## Docs
+
+- [Noetivus overview](https://noetivus.com/index.md): what it does, who it is for, what it does not do, how to evaluate it
+- [Full docs](https://noetivus.com/docs/index.md): install, every report option, the share file, the status line, measuring a change, estimating and budgeting with spec-council, the free readout
+
+## Source
+
+- [Noetivus on GitHub](https://github.com/Cofson/noetivus): the report is `scripts/claude-report.js`
+- [Known limits](https://github.com/Cofson/noetivus/blob/main/LIMITATIONS.md)
+- [spec-council on GitHub](https://github.com/Cofson/spec-council): specs, estimates, budget guard
+
+## Optional
+
+- [Human landing page](https://noetivus.com/): the same claims, visual
+- Contact: filip@noetivus.com (maintainer: Filip Dimitrijević). Not affiliated with Anthropic.
